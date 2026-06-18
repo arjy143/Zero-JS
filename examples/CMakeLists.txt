@@ -24,6 +24,18 @@ target_link_libraries(system_monitor PRIVATE ZeroJS::ZeroJS)
 add_executable(doc_website doc_website/doc_website.cpp)
 target_link_libraries(doc_website PRIVATE ZeroJS::ZeroJS)
 
+# Blog example
+add_executable(blog blog/blog.cpp)
+target_link_libraries(blog PRIVATE ZeroJS::ZeroJS)
+
+# To-do list example
+add_executable(todo_list todo_list/todo_list.cpp)
+target_link_libraries(todo_list PRIVATE ZeroJS::ZeroJS)
+
+# Personal finance tracker example
+add_executable(finance_tracker finance_tracker/finance_tracker.cpp)
+target_link_libraries(finance_tracker PRIVATE ZeroJS::ZeroJS)
+
 # Set output directories to match the source structure
 set_target_properties(dashboard PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/dashboard
@@ -42,4 +54,13 @@ set_target_properties(system_monitor PROPERTIES
 )
 set_target_properties(doc_website PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/doc_website
+)
+set_target_properties(blog PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/blog
+)
+set_target_properties(todo_list PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/todo_list
+)
+set_target_properties(finance_tracker PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/finance_tracker
 )

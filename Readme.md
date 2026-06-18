@@ -71,6 +71,9 @@ See the `examples/` directory for complete static websites:
 | `system_monitor/` | Infrastructure monitoring with charts |
 | `chart_demo/` | Chart component showcase |
 | `doc_website/` | Documentation website |
+| `blog/` | Blog index + long-form article (prose typography) |
+| `todo_list/` | Interactive to-do list (checkboxes, HTMX) |
+| `finance_tracker/` | Personal finance overview (tables, budgets, charts) |
 
 ## Installation
 
@@ -169,11 +172,16 @@ zero-js/
 - `Badge` - Status badges (success, warning, error)
 - `Stat` - Metric display with change indicators
 - `Image` - Responsive images
+- `List` - Bulleted or numbered lists
+- `Table` - Data tables (cells accept raw HTML, e.g. badges)
+- `Progress` - Horizontal progress / budget bars
 - `Divider` / `Spacer` - Layout utilities
 
 ### Interactive
 - `Button` - Primary, secondary, outline, ghost variants
 - `Input` - Form inputs with labels
+- `Textarea` - Multi-line text input
+- `Checkbox` - Labelled checkbox (with HTMX support)
 - `Form` - Form container with HTMX support
 - `Link` - Styled hyperlinks
 

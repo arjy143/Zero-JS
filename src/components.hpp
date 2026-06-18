@@ -324,6 +324,182 @@ public:
     }
 };
 
+// Multi-line text input
+class Textarea : public Component {
+public:
+    std::string name_;
+    std::string placeholder_;
+    std::string value_;
+    std::string label_text_;
+    int rows_ = 4;
+
+    Textarea() = default;
+    explicit Textarea(const std::string& name) : name_(name) {}
+
+    Textarea& name(const std::string& n) { name_ = n; return *this; }
+    Textarea& placeholder(const std::string& p) { placeholder_ = p; return *this; }
+    Textarea& value(const std::string& v) { value_ = v; return *this; }
+    Textarea& label(const std::string& l) { label_text_ = l; return *this; }
+    Textarea& rows(int r) { rows_ = r; return *this; }
+    Textarea& id(const std::string& i) { id_ = i; return *this; }
+    Textarea& classes(const std::string& c) { classes_ = c; return *this; }
+
+    std::string render() const override {
+        std::ostringstream html;
+        std::string input_id = id_.empty() ? name_ : id_;
+
+        if (!label_text_.empty()) {
+            html << "<div class=\"ew-form-group\">";
+            html << "<label class=\"ew-label\" for=\"" << input_id << "\">" << label_text_ << "</label>";
+        }
+
+        std::string cls = "ew-textarea";
+        if (!classes_.empty()) cls += " " + classes_;
+
+        html << "<textarea name=\"" << name_ << "\" id=\"" << input_id
+             << "\" class=\"" << cls << "\" rows=\"" << rows_ << "\"";
+        if (!placeholder_.empty()) html << " placeholder=\"" << placeholder_ << "\"";
+        html << render_attributes() << ">" << value_ << "</textarea>";
+
+        if (!label_text_.empty()) {
+            html << "</div>";
+        }
+
+        return html.str();
+    }
+};
+
+// Checkbox with inline label (line-through when checked)
+class Checkbox : public Component {
+public:
+    std::string name_;
+    std::string label_text_;
+    bool checked_ = false;
+
+    Checkbox() = default;
+    explicit Checkbox(const std::string& label) : label_text_(label) {}
+
+    Checkbox& name(const std::string& n) { name_ = n; return *this; }
+    Checkbox& label(const std::string& l) { label_text_ = l; return *this; }
+    Checkbox& checked(bool c = true) { checked_ = c; return *this; }
+    Checkbox& id(const std::string& i) { id_ = i; return *this; }
+    Checkbox& classes(const std::string& c) { classes_ = c; return *this; }
+
+    // HTMX helpers (e.g. toggle a task on the server)
+    Checkbox& post(const std::string& url) { hx_post_ = url; return *this; }
+    Checkbox& get(const std::string& url) { hx_get_ = url; return *this; }
+    Checkbox& target(const std::string& t) { hx_target_ = t; return *this; }
+    Checkbox& swap(const std::string& s) { hx_swap_ = s; return *this; }
+
+    std::string render() const override {
+        std::ostringstream html;
+        std::string cls = "ew-checkbox";
+        if (!classes_.empty()) cls += " " + classes_;
+        html << "<label class=\"" << cls << "\">";
+        html << "<input type=\"checkbox\"";
+        if (!name_.empty()) html << " name=\"" << name_ << "\"";
+        if (checked_) html << " checked";
+        html << render_attributes() << ">";
+        html << "<span" << (checked_ ? " class=\"ew-checkbox-done\"" : "") << ">" << label_text_ << "</span>";
+        html << "</label>";
+        return html.str();
+    }
+};
+
+// Bulleted (ul) or numbered (ol) list
+class List : public Component {
+public:
+    std::vector<std::string> items_;
+    bool ordered_ = false;
+
+    List() = default;
+
+    List& item(const std::string& text) { items_.push_back(text); return *this; }
+    List& ordered() { ordered_ = true; return *this; }
+    List& id(const std::string& i) { id_ = i; return *this; }
+    List& classes(const std::string& c) { classes_ = c; return *this; }
+
+    std::string render() const override {
+        std::ostringstream html;
+        std::string tag = ordered_ ? "ol" : "ul";
+        std::string cls = "ew-list";
+        if (!classes_.empty()) cls += " " + classes_;
+        html << "<" << tag << " class=\"" << cls << "\"" << render_attributes() << ">";
+        for (const auto& item : items_) {
+            html << "<li>" << item << "</li>";
+        }
+        html << "</" << tag << ">";
+        return html.str();
+    }
+};
+
+// Horizontal progress bar (e.g. budgets, goal completion)
+class Progress : public Component {
+public:
+    int value_ = 0;
+    int max_ = 100;
+    std::string color_;
+
+    Progress() = default;
+    explicit Progress(int value, int max = 100) : value_(value), max_(max) {}
+
+    Progress& value(int v) { value_ = v; return *this; }
+    Progress& max(int m) { max_ = m; return *this; }
+    Progress& color(const std::string& c) { color_ = c; return *this; }
+    Progress& id(const std::string& i) { id_ = i; return *this; }
+    Progress& classes(const std::string& c) { classes_ = c; return *this; }
+
+    std::string render() const override {
+        int pct = (max_ > 0) ? (value_ * 100) / max_ : 0;
+        if (pct < 0) pct = 0;
+        if (pct > 100) pct = 100;
+
+        std::ostringstream html;
+        std::string cls = "ew-progress";
+        if (!classes_.empty()) cls += " " + classes_;
+        html << "<div class=\"" << cls << "\"" << render_attributes() << ">";
+        html << "<div class=\"ew-progress-bar\" style=\"width: " << pct << "%;";
+        if (!color_.empty()) html << " background: " << color_ << ";";
+        html << "\"></div>";
+        html << "</div>";
+        return html.str();
+    }
+};
+
+// Data table. Cells accept raw HTML so badges/links can be embedded.
+class Table : public Component {
+public:
+    std::vector<std::string> headers_;
+    std::vector<std::vector<std::string>> rows_;
+
+    Table() = default;
+
+    Table& headers(const std::vector<std::string>& h) { headers_ = h; return *this; }
+    Table& row(const std::vector<std::string>& r) { rows_.push_back(r); return *this; }
+    Table& id(const std::string& i) { id_ = i; return *this; }
+    Table& classes(const std::string& c) { classes_ = c; return *this; }
+
+    std::string render() const override {
+        std::ostringstream html;
+        std::string cls = "ew-table";
+        if (!classes_.empty()) cls += " " + classes_;
+        html << "<table class=\"" << cls << "\"" << render_attributes() << ">";
+        if (!headers_.empty()) {
+            html << "<thead><tr>";
+            for (const auto& h : headers_) html << "<th>" << h << "</th>";
+            html << "</tr></thead>";
+        }
+        html << "<tbody>";
+        for (const auto& row : rows_) {
+            html << "<tr>";
+            for (const auto& cell : row) html << "<td>" << cell << "</td>";
+            html << "</tr>";
+        }
+        html << "</tbody></table>";
+        return html.str();
+    }
+};
+
 // ============================================================================
 // Layout Components (Containers)
 // ============================================================================

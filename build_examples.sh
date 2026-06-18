@@ -12,6 +12,9 @@ FILES=(
   "examples/system_monitor/system_monitor.cpp"
   "examples/doc_website/doc_website.cpp"
   "examples/chat_demo/chat_demo.cpp"
+  "examples/blog/blog.cpp"
+  "examples/todo_list/todo_list.cpp"
+  "examples/finance_tracker/finance_tracker.cpp"
 )
 
 for file in "${FILES[@]}"; do

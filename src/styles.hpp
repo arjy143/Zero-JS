@@ -1289,6 +1289,148 @@ body {
         width: 100%;
     }
 }
+
+/* ============================================================================
+   TABLE
+   ============================================================================ */
+
+.ew-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+.ew-table thead th {
+    text-align: left;
+    font-weight: 600;
+    color: var(--ew-text-muted);
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--ew-border-subtle);
+}
+
+.ew-table tbody td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--ew-border-subtle);
+    color: var(--ew-text);
+}
+
+.ew-table tbody tr:hover {
+    background: var(--ew-bg-card-hover);
+}
+
+.ew-table .ew-right,
+.ew-table th.ew-right,
+.ew-table td.ew-right {
+    text-align: right;
+}
+
+/* ============================================================================
+   PROGRESS BAR
+   ============================================================================ */
+
+.ew-progress {
+    width: 100%;
+    height: 6px;
+    background: var(--ew-bg-card-hover);
+    border: 1px solid var(--ew-border-subtle);
+    overflow: hidden;
+}
+
+.ew-progress-bar {
+    height: 100%;
+    background: var(--ew-bg-accent);
+    transition: width 0.3s ease;
+}
+
+/* ============================================================================
+   CHECKBOX
+   ============================================================================ */
+
+.ew-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--ew-text);
+    user-select: none;
+}
+
+.ew-checkbox input {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--ew-bg-accent);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.ew-checkbox-done {
+    color: var(--ew-text-muted);
+    text-decoration: line-through;
+}
+
+/* ============================================================================
+   TEXTAREA
+   ============================================================================ */
+
+.ew-textarea {
+    width: 100%;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-family: inherit;
+    line-height: 1.5;
+    border: 1px solid var(--ew-border-subtle);
+    background: var(--ew-bg-input);
+    color: var(--ew-text);
+    resize: vertical;
+    transition: border-color 0.15s ease;
+}
+
+.ew-textarea:focus {
+    outline: none;
+    border-color: var(--ew-border-focus);
+}
+
+.ew-textarea::placeholder {
+    color: var(--ew-text-muted);
+}
+
+/* ============================================================================
+   LIST & PROSE (long-form content)
+   ============================================================================ */
+
+.ew-list {
+    padding-left: 18px;
+    margin-bottom: 8px;
+    color: var(--ew-text);
+}
+
+.ew-list li {
+    margin-bottom: 3px;
+    line-height: 1.6;
+}
+
+.ew-prose {
+    max-width: 720px;
+    line-height: 1.7;
+}
+
+.ew-prose .ew-text {
+    color: var(--ew-text-secondary);
+    margin-bottom: 12px;
+}
+
+.ew-blockquote {
+    border-left: 2px solid var(--ew-border-accent);
+    padding: 2px 0 2px 12px;
+    margin: 12px 0;
+    color: var(--ew-text-muted);
+    font-style: italic;
+}
 )";
 }
 
