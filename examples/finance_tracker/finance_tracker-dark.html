@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ledger — Overview (Dark)</title>
+    <style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap');
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    font-family: 'IBM Plex Mono', 'Consolas', 'Monaco', monospace;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #fafafa;
+    background-color: #0a0a0a;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    
+    /* CSS Custom Properties for Components */
+    --ew-bg-page: #0a0a0a;
+    --ew-bg-card: #111111;
+    --ew-bg-card-hover: #1a1a1a;
+    --ew-bg-input: #0a0a0a;
+    --ew-bg-navbar: #0a0a0a;
+    --ew-bg-sidebar: #0a0a0a;
+    --ew-bg-button: #22c55e;
+    --ew-bg-button-hover: #16a34a;
+    --ew-bg-button-secondary: #1a1a1a;
+    --ew-bg-button-secondary-hover: #262626;
+    --ew-bg-accent: #22c55e;
+    --ew-text: #fafafa;
+    --ew-text-secondary: #a1a1aa;
+    --ew-text-muted: #52525b;
+    --ew-text-button: #0a0a0a;
+    --ew-text-accent: #22c55e;
+    --ew-text-link: #22c55e;
+    --ew-border: #22c55e;
+    --ew-border-subtle: #262626;
+    --ew-border-focus: #22c55e;
+    --ew-border-accent: #22c55e;
+    --ew-shadow: none;
+    --ew-shadow-lg: 0 0 0 1px #22c55e;
+    --ew-success: #22c55e;
+    --ew-warning: #eab308;
+    --ew-error: #ef4444;
+    --ew-info: #3b82f6;
+    
+    /* Chart-specific colors */
+    --ew-primary: #22c55e;
+    --ew-secondary: #22c55e;
+}
+
+body {
+    min-height: 100vh;
+}
+
+/* ============================================
+   LAYOUT COMPONENTS
+   ============================================ */
+
+.ew-app {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.ew-app-body {
+    display: flex;
+    flex: 1;
+}
+
+.ew-main {
+    flex: 1;
+    padding: 8px;
+    overflow-y: auto;
+}
+
+.ew-page {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 8px;
+}
+
+/* ============================================
+   NAVBAR - Angular
+   ============================================ */
+
+.ew-navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3px 8px;
+    background: #0a0a0a;
+    border-bottom: 1px solid #262626;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.ew-navbar-brand {
+    font-size: 16px;
+    font-weight: 600;
+    color: #fafafa;
+    text-decoration: none;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.ew-navbar-nav {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    list-style: none;
+}
+
+.ew-navbar-item {
+    padding: 3px 4px;
+    color: #a1a1aa;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 13px;
+    border-bottom: 1px solid transparent;
+    transition: all 0.15s ease;
+}
+
+.ew-navbar-item:hover {
+    color: #fafafa;
+    background: #1a1a1a;
+}
+
+.ew-navbar-item-active {
+    color: #22c55e;
+    border-bottom-color: #22c55e;
+}
+
+.ew-navbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+
+/* ============================================
+   SIDEBAR - Angular
+   ============================================ */
+
+.ew-sidebar {
+    width: 240px;
+    min-width: 240px;
+    background: #0a0a0a;
+    border-right: 1px solid #262626;
+    padding: 4px 0;
+    overflow-y: auto;
+    height: calc(100vh - 41px);
+    position: sticky;
+    top: 41px;
+}
+
+.ew-sidebar-section {
+    margin-bottom: 8px;
+}
+
+.ew-sidebar-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #52525b;
+    padding: 3px 4px;
+    margin-bottom: 1px;
+    border-left: 2px solid transparent;
+}
+
+.ew-sidebar-nav {
+    list-style: none;
+}
+
+.ew-sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px 4px;
+    color: #a1a1aa;
+    text-decoration: none;
+    font-weight: 400;
+    font-size: 13px;
+    border-left: 2px solid transparent;
+    transition: all 0.15s ease;
+}
+
+.ew-sidebar-item:hover {
+    color: #fafafa;
+    border-left-color: #262626;
+}
+
+.ew-sidebar-item-active {
+    color: #22c55e;
+    border-left-color: #22c55e;
+    font-weight: 500;
+}
+
+/* ============================================
+   CARDS - Clean, Minimal
+   ============================================ */
+
+.ew-card {
+    background: #111111;
+    border: 1px solid #262626;
+    padding: 8px;
+    margin-bottom: 3px;
+    transition: border-color 0.15s ease;
+}
+
+.ew-card:hover {
+    border-color: #22c55e;
+}
+
+.ew-card-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: #fafafa;
+    padding-bottom: 3px;
+    border-bottom: 1px solid #262626;
+}
+
+.ew-card-compact {
+    padding: 4px;
+}
+
+.ew-card-accent {
+    border-left: 2px solid #22c55e;
+}
+
+/* ============================================
+   BOX & CONTAINERS
+   ============================================ */
+
+.ew-box {
+    padding: 4px;
+}
+
+.ew-box-bordered {
+    border: 1px solid #262626;
+}
+
+/* ============================================
+   TYPOGRAPHY - Clean
+   ============================================ */
+
+.ew-text {
+    margin-bottom: 3px;
+    color: #fafafa;
+    line-height: 1.6;
+}
+
+.ew-text-secondary {
+    color: #a1a1aa;
+}
+
+.ew-text-muted {
+    color: #52525b;
+}
+
+.ew-text-accent {
+    color: #22c55e;
+}
+
+.ew-text-success {
+    color: #22c55e;
+}
+
+.ew-text-warning {
+    color: #eab308;
+}
+
+.ew-text-error {
+    color: #ef4444;
+}
+
+.ew-heading-1 {
+    font-size: 28px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+}
+
+.ew-heading-2 {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+}
+
+.ew-heading-3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 3px;
+    line-height: 1.4;
+}
+
+/* ============================================
+   BUTTONS - Clean, Minimal
+   ============================================ */
+
+.ew-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: inherit;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-decoration: none;
+}
+
+.ew-button:active {
+    transform: translateY(1px);
+}
+
+.ew-button-primary {
+    background-color: #22c55e;
+    color: #0a0a0a;
+    border-color: #22c55e;
+}
+
+.ew-button-primary:hover {
+    background-color: #16a34a;
+    border-color: #16a34a;
+}
+
+.ew-button-secondary {
+    background-color: #1a1a1a;
+    color: #fafafa;
+    border-color: #262626;
+}
+
+.ew-button-secondary:hover {
+    background-color: #262626;
+    border-color: #22c55e;
+}
+
+.ew-button-outline {
+    background-color: transparent;
+    color: #22c55e;
+    border-color: #22c55e;
+}
+
+.ew-button-outline:hover {
+    background-color: #22c55e;
+    color: #0a0a0a;
+}
+
+.ew-button-ghost {
+    background-color: transparent;
+    color: #a1a1aa;
+    border-color: transparent;
+}
+
+.ew-button-ghost:hover {
+    color: #fafafa;
+}
+
+.ew-button-sm {
+    padding: 4px 10px;
+    font-size: 11px;
+}
+
+.ew-button-xs {
+    padding: 2px 8px;
+    font-size: 11px;
+}
+
+.ew-button-lg {
+    padding: 12px 24px;
+    font-size: 14px;
+}
+
+/* ============================================
+   CHART COMPONENTS
+   ============================================ */
+
+.ew-chart-container {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 4px;
+    background: var(--ew-bg-card);
+    border: 1px solid var(--ew-border);
+    border-radius: 2px;
+}
+
+.ew-chart-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ew-text);
+    text-align: center;
+    margin-bottom: 3px;
+}
+
+.ew-chart {
+    width: 100%;
+    height: auto;
+    background: transparent;
+}
+
+.ew-chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: center;
+    margin-top: 3px;
+}
+
+.ew-chart-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 1px;
+    font-size: 13px;
+    color: var(--ew-text);
+}
+
+.ew-chart-legend-color {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+}
+
+/* ============================================
+   LAYOUT UTILITIES
+   ============================================ */
+
+.ew-row {
+    display: flex;
+    flex-direction: row;
+    gap: 4px;
+}
+
+.ew-row-wrap {
+    flex-wrap: wrap;
+}
+
+.ew-column {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.ew-grid {
+    display: grid;
+    gap: 3px;
+}
+
+.ew-grid-2 { grid-template-columns: repeat(2, 1fr); }
+.ew-grid-3 { grid-template-columns: repeat(3, 1fr); }
+.ew-grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+/* ============================================
+   FORM ELEMENTS - Angular
+   ============================================ */
+
+.ew-input {
+    width: 100%;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-family: inherit;
+    border: 1px solid #262626;
+    background: #0a0a0a;
+    color: #fafafa;
+    transition: border-color 0.15s ease;
+}
+
+.ew-input:focus {
+    outline: none;
+    border-color: #22c55e;
+}
+
+.ew-input::placeholder {
+    color: #52525b;
+}
+
+.ew-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    margin-bottom: 1px;
+    color: #a1a1aa;
+}
+
+.ew-form-group {
+    margin-bottom: 4px;
+}
+
+/* ============================================
+   UTILITIES
+   ============================================ */
+
+.ew-divider {
+    border: none;
+    border-top: 1px solid #262626;
+    margin: 8px 0;
+}
+
+.ew-spacer { height: 4px; }
+.ew-spacer-sm { height: 3px; }
+.ew-spacer-lg { height: 8px; }
+.ew-spacer-xl { height: 10px; }
+
+.ew-link {
+    color: #22c55e;
+    text-decoration: none;
+    font-weight: 600;
+    border-bottom: 1px solid transparent;
+}
+
+.ew-link:hover {
+    border-bottom-color: #22c55e;
+}
+
+.ew-image {
+    max-width: 100%;
+    height: auto;
+}
+
+.ew-center { text-align: center; }
+.ew-right { text-align: right; }
+.ew-flex-grow { flex-grow: 1; }
+.ew-flex-shrink-0 { flex-shrink: 0; }
+
+.ew-center-content { justify-content: center; }
+
+.ew-gap-sm { gap: 3px; }
+.ew-gap-lg { gap: 8px; }
+.ew-gap-xl { gap: 10px; }
+
+/* ============================================
+   BADGE - Clean
+   ============================================ */
+
+.ew-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 500;
+    border: 1px solid #22c55e;
+    background: transparent;
+    color: #22c55e;
+}
+
+.ew-badge-success {
+    border-color: #22c55e;
+    color: #22c55e;
+}
+
+.ew-badge-warning {
+    border-color: #eab308;
+    color: #eab308;
+}
+
+.ew-badge-error {
+    border-color: #ef4444;
+    color: #ef4444;
+}
+
+/* ============================================
+   STAT CARD - Clean
+   ============================================ */
+
+.ew-stat {
+    display: flex;
+    flex-direction: column;
+}
+
+.ew-stat-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: #52525b;
+    margin-bottom: 1px;
+}
+
+.ew-stat-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: #fafafa;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.ew-stat-change {
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 3px;
+}
+
+.ew-stat-change-up {
+    color: #22c55e;
+}
+
+.ew-stat-change-down {
+    color: #ef4444;
+}
+
+/* ============================================
+   CODE BLOCK - Terminal Style
+   ============================================ */
+
+.ew-code {
+    font-family: 'IBM Plex Mono', monospace;
+    background: #1a1a1a;
+    padding: 1px 4px;
+    font-size: 13px;
+    color: #22c55e;
+}
+
+.ew-code-block {
+    background: #111111;
+    border: 1px solid #262626;
+    padding: 0;
+    overflow: hidden;
+}
+
+.ew-code-block .ew-card-title,
+.ew-code-block > .ew-row:first-child {
+    background: #1a1a1a;
+    border-bottom: 1px solid #262626;
+    padding: 3px 4px;
+    margin: 0;
+}
+
+.ew-code-block .ew-code {
+    display: block;
+    padding: 4px;
+    margin: 0;
+    background: transparent;
+    white-space: pre;
+    overflow-x: auto;
+    line-height: 1.5;
+    color: #fafafa;
+}
+
+/* ============================================
+   RESPONSIVE DESIGN SYSTEM
+   ============================================ */
+
+/* Mobile-first responsive utilities */
+.ew-hidden-mobile { display: none; }
+.ew-hidden-tablet { display: initial; }
+.ew-hidden-desktop { display: initial; }
+
+@media (min-width: 576px) {
+    .ew-hidden-mobile { display: initial; }
+    .ew-hidden-tablet { display: none; }
+}
+
+@media (min-width: 1024px) {
+    .ew-hidden-tablet { display: initial; }
+    .ew-hidden-desktop { display: none; }
+}
+
+@media (min-width: 1200px) {
+    .ew-hidden-desktop { display: initial; }
+}
+
+/* Responsive spacing utilities */
+.ew-p-sm { padding: 3px; }
+.ew-p-md { padding: 4px; }
+.ew-p-lg { padding: 8px; }
+.ew-p-xl { padding: 10px; }
+
+.ew-m-sm { margin: 3px; }
+.ew-m-md { margin: 4px; }
+.ew-m-lg { margin: 8px; }
+.ew-m-xl { margin: 10px; }
+
+.ew-mb-sm { margin-bottom: 3px; }
+.ew-mb-md { margin-bottom: 4px; }
+.ew-mb-lg { margin-bottom: 8px; }
+.ew-mb-xl { margin-bottom: 10px; }
+
+/* Responsive text sizes */
+.ew-text-xs { font-size: 0.75rem; line-height: 1rem; }
+.ew-text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+.ew-text-base { font-size: 1rem; line-height: 1.5rem; }
+.ew-text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+.ew-text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+.ew-text-2xl { font-size: 1.5rem; line-height: 2rem; }
+.ew-text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+
+/* Touch-friendly button sizes */
+.ew-btn-touch {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 4px;
+}
+
+/* Mobile-specific utilities */
+.ew-row-mobile-stack {
+    flex-direction: row;
+}
+
+.ew-center-mobile {
+    justify-content: flex-start;
+    text-align: left;
+}
+
+@media (max-width: 768px) {
+    .ew-row-mobile-stack {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+    }
+
+    .ew-center-mobile {
+        justify-content: center;
+        text-align: center;
+    }
+}
+
+/* Responsive grid utilities */
+.ew-grid-responsive {
+    display: grid;
+    gap: 4px;
+    grid-template-columns: 1fr;
+}
+
+@media (min-width: 576px) {
+    .ew-grid-responsive {
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    }
+}
+
+@media (min-width: 768px) {
+    .ew-grid-responsive {
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    }
+}
+
+@media (min-width: 1024px) {
+    .ew-grid-responsive {
+        grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    }
+}
+
+/* ============================================
+   BREAKPOINT-SPECIFIC STYLES
+   ============================================ */
+
+@media (max-width: 1024px) {
+    .ew-sidebar {
+        display: none;
+    }
+
+    .ew-page {
+        padding: 4px;
+    }
+
+    .ew-card {
+        padding: 4px;
+        margin-bottom: 4px;
+    }
+
+    .ew-card-title {
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 768px) {
+    .ew-page {
+        padding: 3px;
+        max-width: 100%;
+    }
+
+    .ew-grid-2, .ew-grid-3, .ew-grid-4 {
+        grid-template-columns: 1fr;
+    }
+
+    .ew-row {
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .ew-navbar {
+        padding: 3px 4px;
+        flex-wrap: wrap;
+    }
+
+    .ew-navbar-nav {
+        display: none;
+    }
+
+    .ew-navbar-brand {
+        font-size: 14px;
+    }
+
+    .ew-card {
+        padding: 3px;
+        margin-bottom: 4px;
+    }
+
+    .ew-card-title {
+        font-size: 14px;
+        margin-bottom: 3px;
+    }
+
+    .ew-btn {
+        width: 100%;
+        margin-bottom: 3px;
+    }
+
+    .ew-input, .ew-textarea {
+        font-size: 16px; /* Prevent zoom on iOS */
+    }
+
+    .ew-chart-container {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .ew-table {
+        font-size: 13px;
+    }
+
+    .ew-stat-value {
+        font-size: 16px;
+    }
+
+    .ew-stat-label {
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 576px) {
+    .ew-page {
+        padding: 1px;
+    }
+
+    .ew-card {
+        padding: 1px;
+        border-radius: 8px;
+    }
+
+    .ew-card-mobile-full {
+        margin: 0 -1px 4px -1px;
+        border-radius: 0;
+    }
+
+    .ew-card-title {
+        font-size: 13px;
+        text-align: center;
+    }
+
+    .ew-text-h1 {
+        font-size: 20px;
+        text-align: center;
+    }
+
+    .ew-text-h2 {
+        font-size: 16px;
+        text-align: center;
+    }
+
+    .ew-text-h3 {
+        font-size: 14px;
+        text-align: center;
+    }
+
+    .ew-spacer {
+        height: 4px;
+    }
+
+    .ew-spacer-sm {
+        height: 3px;
+    }
+
+    .ew-spacer-lg {
+        height: 8px;
+    }
+
+    .ew-spacer-xl {
+        height: 10px;
+    }
+
+    /* Stack everything vertically on mobile */
+    .ew-row, .ew-row-wrap {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .ew-center-content {
+        justify-content: center;
+        text-align: center;
+    }
+
+    /* Make buttons more touch-friendly */
+    .ew-btn {
+        min-height: 48px;
+        font-size: 14px;
+        padding: 4px 8px;
+    }
+
+    /* Improve form elements for mobile */
+    .ew-input, .ew-textarea, .ew-select {
+        padding: 4px;
+        font-size: 16px;
+        border-radius: 8px;
+    }
+
+    /* Better spacing for lists and badges */
+    .ew-badge {
+        font-size: 11px;
+        padding: 4px 8px;
+    }
+
+    /* Make charts responsive */
+    .ew-chart-container svg {
+        max-width: 100%;
+        height: auto;
+    }
+}
+
+/* ============================================================================
+   Chat/Streaming Components
+   ============================================================================ */
+
+.ew-chat-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 400px;
+    max-height: 80vh;
+    border: 1px solid #262626;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #111111;
+}
+
+.ew-chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.ew-chat-message {
+    max-width: 80%;
+    padding: 4px 8px;
+    border-radius: 12px;
+    line-height: 1.5;
+}
+
+.ew-chat-message-user {
+    align-self: flex-end;
+    background: #22c55e;
+    color: #0a0a0a;
+    border-bottom-right-radius: 4px;
+}
+
+.ew-chat-message-assistant {
+    align-self: flex-start;
+    background: #0a0a0a;
+    color: #fafafa;
+    border: 1px solid #262626;
+    border-bottom-left-radius: 4px;
+}
+
+.ew-chat-message-streaming {
+    position: relative;
+}
+
+.ew-chat-message-streaming::after {
+    content: '▋';
+    animation: blink 1s infinite;
+    color: #22c55e;
+}
+
+@keyframes blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0; }
+}
+
+.ew-chat-message-content {
+    word-wrap: break-word;
+    white-space: pre-wrap;
+}
+
+.ew-chat-input-container {
+    display: flex;
+    gap: 3px;
+    padding: 4px;
+    border-top: 1px solid #262626;
+    background: #111111;
+}
+
+.ew-chat-input {
+    flex: 1;
+    margin: 0;
+}
+
+.ew-chat-stream {
+    display: flex;
+    flex-direction: column;
+}
+
+.ew-chat-stream-content {
+    display: inline;
+}
+
+/* Streaming token styles */
+.ew-token {
+    display: inline;
+}
+
+.ew-token-streaming {
+    border-right: 2px solid #22c55e;
+    animation: cursor-blink 1s infinite;
+}
+
+@keyframes cursor-blink {
+    0%, 50% { border-color: #22c55e; }
+    51%, 100% { border-color: transparent; }
+}
+
+/* Loading indicator */
+.ew-chat-loading {
+    display: flex;
+    gap: 4px;
+    padding: 3px;
+}
+
+.ew-chat-loading-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #52525b;
+    animation: loading-bounce 1.4s infinite ease-in-out both;
+}
+
+.ew-chat-loading-dot:nth-child(1) { animation-delay: -0.32s; }
+.ew-chat-loading-dot:nth-child(2) { animation-delay: -0.16s; }
+.ew-chat-loading-dot:nth-child(3) { animation-delay: 0; }
+
+@keyframes loading-bounce {
+    0%, 80%, 100% { transform: scale(0); }
+    40% { transform: scale(1); }
+}
+
+/* Mobile adjustments for chat */
+@media (max-width: 768px) {
+    .ew-chat-message {
+        max-width: 90%;
+    }
+
+    .ew-chat-input-container {
+        flex-direction: column;
+    }
+
+    .ew-chat-input-container .ew-button {
+        width: 100%;
+    }
+}
+
+/* ============================================================================
+   TABLE
+   ============================================================================ */
+
+.ew-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+.ew-table thead th {
+    text-align: left;
+    font-weight: 600;
+    color: var(--ew-text-muted);
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--ew-border-subtle);
+}
+
+.ew-table tbody td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--ew-border-subtle);
+    color: var(--ew-text);
+}
+
+.ew-table tbody tr:hover {
+    background: var(--ew-bg-card-hover);
+}
+
+.ew-table .ew-right,
+.ew-table th.ew-right,
+.ew-table td.ew-right {
+    text-align: right;
+}
+
+/* ============================================================================
+   PROGRESS BAR
+   ============================================================================ */
+
+.ew-progress {
+    width: 100%;
+    height: 6px;
+    background: var(--ew-bg-card-hover);
+    border: 1px solid var(--ew-border-subtle);
+    overflow: hidden;
+}
+
+.ew-progress-bar {
+    height: 100%;
+    background: var(--ew-bg-accent);
+    transition: width 0.3s ease;
+}
+
+/* ============================================================================
+   CHECKBOX
+   ============================================================================ */
+
+.ew-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--ew-text);
+    user-select: none;
+}
+
+.ew-checkbox input {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--ew-bg-accent);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.ew-checkbox-done {
+    color: var(--ew-text-muted);
+    text-decoration: line-through;
+}
+
+/* ============================================================================
+   TEXTAREA
+   ============================================================================ */
+
+.ew-textarea {
+    width: 100%;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-family: inherit;
+    line-height: 1.5;
+    border: 1px solid var(--ew-border-subtle);
+    background: var(--ew-bg-input);
+    color: var(--ew-text);
+    resize: vertical;
+    transition: border-color 0.15s ease;
+}
+
+.ew-textarea:focus {
+    outline: none;
+    border-color: var(--ew-border-focus);
+}
+
+.ew-textarea::placeholder {
+    color: var(--ew-text-muted);
+}
+
+/* ============================================================================
+   LIST & PROSE (long-form content)
+   ============================================================================ */
+
+.ew-list {
+    padding-left: 18px;
+    margin-bottom: 8px;
+    color: var(--ew-text);
+}
+
+.ew-list li {
+    margin-bottom: 3px;
+    line-height: 1.6;
+}
+
+.ew-prose {
+    max-width: 720px;
+    line-height: 1.7;
+}
+
+.ew-prose .ew-text {
+    color: var(--ew-text-secondary);
+    margin-bottom: 12px;
+}
+
+.ew-blockquote {
+    border-left: 2px solid var(--ew-border-accent);
+    padding: 2px 0 2px 12px;
+    margin: 12px 0;
+    color: var(--ew-text-muted);
+    font-style: italic;
+}
+    </style>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+</head>
+<body>
+<div class="ew-app"><nav class="ew-navbar"><a href="#" class="ew-navbar-brand">ledger</a><div class="ew-navbar-nav"><a href="#" class="ew-navbar-item ew-navbar-item-active">Overview</a><a href="#transactions" class="ew-navbar-item">Transactions</a><a href="#budgets" class="ew-navbar-item">Budgets</a><a href="#reports" class="ew-navbar-item">Reports</a></div><div class="ew-navbar-actions"><button class="ew-button ew-button-primary ew-button-sm">+ Add transaction</button></div></nav><div class="ew-app-body"><aside class="ew-sidebar"><div class="ew-sidebar-section"><div class="ew-sidebar-title">Accounts</div><nav class="ew-sidebar-nav"><a href="#" class="ew-sidebar-item ew-sidebar-item-active">All accounts</a><a href="#" class="ew-sidebar-item">Checking</a><a href="#" class="ew-sidebar-item">Savings</a><a href="#" class="ew-sidebar-item">Credit Card</a></nav></div><div class="ew-sidebar-section"><div class="ew-sidebar-title">Reports</div><nav class="ew-sidebar-nav"><a href="#" class="ew-sidebar-item">Monthly summary</a><a href="#" class="ew-sidebar-item">By category</a><a href="#" class="ew-sidebar-item">Net worth trend</a></nav></div><div class="ew-sidebar-section"><div class="ew-sidebar-title">Manage</div><nav class="ew-sidebar-nav"><a href="#" class="ew-sidebar-item">Categories</a><a href="#" class="ew-sidebar-item">Recurring</a><a href="#" class="ew-sidebar-item">Settings</a></nav></div></aside><main class="ew-main"><div class="ew-row"><div class="ew-column ew-flex-grow"><h1 class="ew-heading-1">Overview</h1><p class="ew-text ew-text-secondary">June 2026 · all accounts</p></div><div class="ew-row ew-gap-sm"><button class="ew-button ew-button-secondary">Export CSV</button><button class="ew-button ew-button-outline">This month</button></div></div><div class="ew-spacer"></div><div class="ew-grid ew-grid-4"><div class="ew-card ew-card-compact" style="border-color: #4ec968;"><div class="ew-stat"><span class="ew-stat-label">Net Worth</span><span class="ew-stat-value">$48,250</span><span class="ew-stat-change ew-stat-change-up">+3.2%</span></div></div><div class="ew-card ew-card-compact" style="border-color: #40a9ff;"><div class="ew-stat"><span class="ew-stat-label">Income (Jun)</span><span class="ew-stat-value">$5,400</span><span class="ew-stat-change ew-stat-change-up">+0%</span></div></div><div class="ew-card ew-card-compact" style="border-color: #f0b400;"><div class="ew-stat"><span class="ew-stat-label">Expenses (Jun)</span><span class="ew-stat-value">$3,180</span><span class="ew-stat-change ew-stat-change-down">8%</span></div></div><div class="ew-card ew-card-compact" style="border-color: #a855f7;"><div class="ew-stat"><span class="ew-stat-label">Savings Rate</span><span class="ew-stat-value">41%</span><span class="ew-stat-change ew-stat-change-up">+5%</span></div></div></div><div class="ew-spacer"></div><div class="ew-grid ew-grid-2"><div class="ew-card"><div class="ew-card-title">Monthly Spending</div><div class="ew-chart-container"><div class="ew-chart-title">Spending — last 6 months</div><svg width="500" height="280" viewBox="0 0 500 280" class="ew-chart"><rect width="100%" height="100%" fill="transparent" stroke="var(--ew-border)" stroke-width="1" rx="4"/><line x1="60" y1="60" x2="440" y2="60" stroke="var(--ew-border)" stroke-width="0.5" opacity="0.3"/><line x1="60" y1="92" x2="440" y2="92" stroke="var(--ew-border)" stroke-width="0.5" opacity="0.3"/><line x1="60" y1="124" x2="440" y2="124" stroke="var(--ew-border)" stroke-width="0.5" opacity="0.3"/><line x1="60" y1="156" x2="440" y2="156" stroke="var(--ew-border)" stroke-width="0.5" opacity="0.3"/><line x1="60" y1="188" x2="440" y2="188" stroke="var(--ew-border)" stroke-width="0.5" opacity="0.3"/><line x1="60" y1="220" x2="440" y2="220" stroke="var(--ew-border)" stroke-width="0.5" opacity="0.3"/><line x1="60" y1="220" x2="440" y2="220" stroke="var(--ew-text)" stroke-width="1"/><line x1="60" y1="60" x2="60" y2="220" stroke="var(--ew-text)" stroke-width="1"/><line x1="55" y1="220" x2="60" y2="220" stroke="var(--ew-text)" stroke-width="1"/><text x="50" y="224" text-anchor="end" fill="var(--ew-text)" font-size="11">2674.0</text><line x1="55" y1="188" x2="60" y2="188" stroke="var(--ew-text)" stroke-width="1"/><text x="50" y="192" text-anchor="end" fill="var(--ew-text)" font-size="11">2856.4</text><line x1="55" y1="156" x2="60" y2="156" stroke="var(--ew-text)" stroke-width="1"/><text x="50" y="160" text-anchor="end" fill="var(--ew-text)" font-size="11">3038.8</text><line x1="55" y1="124" x2="60" y2="124" stroke="var(--ew-text)" stroke-width="1"/><text x="50" y="128" text-anchor="end" fill="var(--ew-text)" font-size="11">3221.2</text><line x1="55" y1="92" x2="60" y2="92" stroke="var(--ew-text)" stroke-width="1"/><text x="50" y="96" text-anchor="end" fill="var(--ew-text)" font-size="11">3403.6</text><line x1="55" y1="60" x2="60" y2="60" stroke="var(--ew-text)" stroke-width="1"/><text x="50" y="64" text-anchor="end" fill="var(--ew-text)" font-size="11">3586.0</text><rect x="135" y="166.316" width="30" height="53.6842" fill="#40a9ff" rx="2"/><text x="150" y="161.316" text-anchor="middle" fill="var(--ew-text)" font-size="11" font-weight="bold">2980.0</text><rect x="175" y="120.702" width="30" height="99.2982" fill="#40a9ff" rx="2"/><text x="190" y="115.702" text-anchor="middle" fill="var(--ew-text)" font-size="11" font-weight="bold">3240.0</text><rect x="215" y="206.667" width="30" height="13.3333" fill="#40a9ff" rx="2"/><text x="230" y="201.667" text-anchor="middle" fill="var(--ew-text)" font-size="11" font-weight="bold">2750.0</text><rect x="255" y="73.3333" width="30" height="146.667" fill="#40a9ff" rx="2"/><text x="270" y="68.3333" text-anchor="middle" fill="var(--ew-text)" font-size="11" font-weight="bold">3510.0</text><rect x="295" y="159.298" width="30" height="60.7018" fill="#40a9ff" rx="2"/><text x="310" y="154.298" text-anchor="middle" fill="var(--ew-text)" font-size="11" font-weight="bold">3020.0</text><rect x="335" y="131.228" width="30" height="88.7719" fill="#40a9ff" rx="2"/><text x="350" y="126.228" text-anchor="middle" fill="var(--ew-text)" font-size="11" font-weight="bold">3180.0</text></svg></div></div><div class="ew-card"><div class="ew-card-title">Category Breakdown</div><div class="ew-chart-container"><div class="ew-chart-title">Where June went</div><svg width="440" height="280" viewBox="0 0 440 280" class="ew-chart"><rect width="100%" height="100%" fill="transparent" stroke="var(--ew-border)" stroke-width="1" rx="4"/><path d="M 220,140 L 220,40 A 100,100 0 0,1 316.966,164.448 Z" fill="#4ec968" stroke="var(--ew-bg-card)" stroke-width="1"/><text x="275.217" y="96.9764" text-anchor="middle" dominant-baseline="middle" fill="var(--ew-text)" font-size="12" font-weight="bold">28.9%</text><path d="M 220.0,140.0 L 317.0,164.4 A 100.0,100.0 0 0,1 245.4,236.7 Z" fill="#40a9ff" stroke="var(--ew-bg-card)" stroke-width="1"/><text x="269.7" y="189.3" text-anchor="middle" dominant-baseline="middle" fill="var(--ew-text)" font-size="12" font-weight="bold">17.0%</text><path d="M 220.0,140.0 L 245.4,236.7 A 100.0,100.0 0 0,1 156.2,217.0 Z" fill="#f0b400" stroke="var(--ew-bg-card)" stroke-width="1"/><text x="204.9" y="208.4" text-anchor="middle" dominant-baseline="middle" fill="var(--ew-text)" font-size="12" font-weight="bold">15.1%</text><path d="M 220.0,140.0 L 156.2,217.0 A 100.0,100.0 0 0,1 121.4,156.7 Z" fill="#a855f7" stroke="var(--ew-bg-card)" stroke-width="1"/><text x="159.4" y="175.0" text-anchor="middle" dominant-baseline="middle" fill="var(--ew-text)" font-size="12" font-weight="bold">11.3%</text><path d="M 220.0,140.0 L 121.4,156.7 A 100.0,100.0 0 0,1 220.0,40.0 Z" fill="#f85149" stroke="var(--ew-bg-card)" stroke-width="1"/><text x="166.5" y="94.8" text-anchor="middle" dominant-baseline="middle" fill="var(--ew-text)" font-size="12" font-weight="bold">27.7%</text></svg><div class="ew-chart-legend"><div class="ew-chart-legend-item"><div class="ew-chart-legend-color" style="background-color: #4ec968"></div><span>Housing</span></div><div class="ew-chart-legend-item"><div class="ew-chart-legend-color" style="background-color: #40a9ff"></div><span>Groceries</span></div><div class="ew-chart-legend-item"><div class="ew-chart-legend-color" style="background-color: #f0b400"></div><span>Transport</span></div><div class="ew-chart-legend-item"><div class="ew-chart-legend-color" style="background-color: #a855f7"></div><span>Dining</span></div><div class="ew-chart-legend-item"><div class="ew-chart-legend-color" style="background-color: #f85149"></div><span>Other</span></div></div></div></div></div><div class="ew-spacer"></div><h2 class="ew-heading-2">Budgets</h2><p class="ew-text ew-text-secondary">How this month tracks against your limits.</p><div class="ew-spacer-sm"></div><div class="ew-grid ew-grid-2"><div class="ew-card ew-card-compact"><div class="ew-row"><p class="ew-text ew-flex-grow">Groceries</p><p class="ew-text ew-text-muted">$540 / $600</p></div><div class="ew-spacer-sm"></div><div class="ew-progress"><div class="ew-progress-bar" style="width: 90%;"></div></div></div><div class="ew-card ew-card-compact"><div class="ew-row"><p class="ew-text ew-flex-grow">Dining out</p><p class="ew-text ew-text-error">$360 / $300</p></div><div class="ew-spacer-sm"></div><div class="ew-progress"><div class="ew-progress-bar" style="width: 100%; background: var(--ew-error);"></div></div></div><div class="ew-card ew-card-compact"><div class="ew-row"><p class="ew-text ew-flex-grow">Transport</p><p class="ew-text ew-text-muted">$480 / $500</p></div><div class="ew-spacer-sm"></div><div class="ew-progress"><div class="ew-progress-bar" style="width: 96%;"></div></div></div><div class="ew-card ew-card-compact"><div class="ew-row"><p class="ew-text ew-flex-grow">Entertainment</p><p class="ew-text ew-text-muted">$140 / $200</p></div><div class="ew-spacer-sm"></div><div class="ew-progress"><div class="ew-progress-bar" style="width: 70%;"></div></div></div></div><div class="ew-spacer"></div><h2 class="ew-heading-2">Recent Transactions</h2><div class="ew-spacer-sm"></div><div class="ew-card"><table class="ew-table"><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th></tr></thead><tbody><tr><td>Jun 17</td><td>Whole Foods Market</td><td><span class="ew-badge">Groceries</span></td><td><span class="ew-text-error ew-right">-$84.20</span></td></tr><tr><td>Jun 16</td><td>Monthly salary</td><td><span class="ew-badge ew-badge-success">Income</span></td><td><span class="ew-text-success ew-right">+$5,400.00</span></td></tr><tr><td>Jun 15</td><td>Shell petrol station</td><td><span class="ew-badge">Transport</span></td><td><span class="ew-text-error ew-right">-$52.10</span></td></tr><tr><td>Jun 14</td><td>Dinner — Trattoria</td><td><span class="ew-badge ew-badge-warning">Dining</span></td><td><span class="ew-text-error ew-right">-$63.50</span></td></tr><tr><td>Jun 13</td><td>Transfer to savings</td><td><span class="ew-badge">Savings</span></td><td><span class="ew-text-muted ew-right">-$800.00</span></td></tr><tr><td>Jun 12</td><td>Spotify subscription</td><td><span class="ew-badge">Entertainment</span></td><td><span class="ew-text-error ew-right">-$10.99</span></td></tr></tbody></table><div class="ew-spacer"></div><div class="ew-row"><p class="ew-text ew-text-muted ew-flex-grow">Showing 6 of 142 transactions</p><button class="ew-button ew-button-ghost" hx-get="/transactions?page=2" hx-target="closest .ew-card" hx-swap="beforeend">Load more</button></div></div><div class="ew-spacer-xl"></div><hr class="ew-divider"><div class="ew-row"><p class="ew-text ew-text-muted ew-flex-grow">ledger — personal finance, built with ZeroJS.</p><p class="ew-text ew-text-muted">Updated 2 min ago</p></div></main></div></div></body>
+</html>

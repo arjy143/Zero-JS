@@ -33,6 +33,7 @@ public:
     std::string hx_trigger_;
     std::string hx_ext_;
     std::string hx_vals_;
+    std::string hx_push_url_;
     std::string sse_connect_;
     std::string sse_swap_;
     std::string sse_close_;
@@ -48,6 +49,7 @@ protected:
         if (!hx_trigger_.empty()) attrs << " hx-trigger=\"" << hx_trigger_ << "\"";
         if (!hx_ext_.empty()) attrs << " hx-ext=\"" << hx_ext_ << "\"";
         if (!hx_vals_.empty()) attrs << " hx-vals='" << hx_vals_ << "'";
+        if (!hx_push_url_.empty()) attrs << " hx-push-url=\"" << hx_push_url_ << "\"";
         if (!sse_connect_.empty()) attrs << " sse-connect=\"" << sse_connect_ << "\"";
         if (!sse_swap_.empty()) attrs << " sse-swap=\"" << sse_swap_ << "\"";
         if (!sse_close_.empty()) attrs << " sse-close=\"" << sse_close_ << "\"";
@@ -112,6 +114,20 @@ public:
 // ============================================================================
 // Utility Components
 // ============================================================================
+
+// Escape hatch: emit a pre-rendered HTML string as-is. Useful for composing
+// fragments that were already produced by render() (e.g. on the server).
+class Raw : public Component {
+public:
+    std::string html_;
+
+    Raw() = default;
+    explicit Raw(const std::string& html) : html_(html) {}
+
+    Raw& html(const std::string& h) { html_ = h; return *this; }
+
+    std::string render() const override { return html_; }
+};
 
 class Divider : public Component {
 public:
@@ -264,6 +280,14 @@ public:
     Link& id(const std::string& i) { id_ = i; return *this; }
     Link& classes(const std::string& c) { classes_ = c; return *this; }
 
+    // HTMX attributes (load content without a full page navigation)
+    Link& get(const std::string& url) { hx_get_ = url; return *this; }
+    Link& post(const std::string& url) { hx_post_ = url; return *this; }
+    Link& target(const std::string& t) { hx_target_ = t; return *this; }
+    Link& swap(const std::string& s) { hx_swap_ = s; return *this; }
+    Link& trigger(const std::string& t) { hx_trigger_ = t; return *this; }
+    Link& push_url(const std::string& u) { hx_push_url_ = u; return *this; }
+
     std::string render() const override {
         std::ostringstream html;
         std::string cls = "ew-link";
@@ -297,6 +321,13 @@ public:
     Input& label(const std::string& l) { label_text_ = l; return *this; }
     Input& id(const std::string& i) { id_ = i; return *this; }
     Input& classes(const std::string& c) { classes_ = c; return *this; }
+
+    // HTMX attributes (e.g. live search as you type)
+    Input& get(const std::string& url) { hx_get_ = url; return *this; }
+    Input& post(const std::string& url) { hx_post_ = url; return *this; }
+    Input& target(const std::string& t) { hx_target_ = t; return *this; }
+    Input& swap(const std::string& s) { hx_swap_ = s; return *this; }
+    Input& trigger(const std::string& t) { hx_trigger_ = t; return *this; }
 
     std::string render() const override {
         std::ostringstream html;
@@ -803,11 +834,18 @@ public:
     SidebarItem& label(const std::string& l) { label_ = l; return *this; }
     SidebarItem& href(const std::string& h) { href_ = h; return *this; }
     SidebarItem& active() { active_ = true; return *this; }
+    SidebarItem& id(const std::string& i) { id_ = i; return *this; }
+
+    // HTMX attributes (load the linked page's content into a target)
+    SidebarItem& get(const std::string& url) { hx_get_ = url; return *this; }
+    SidebarItem& target(const std::string& t) { hx_target_ = t; return *this; }
+    SidebarItem& swap(const std::string& s) { hx_swap_ = s; return *this; }
+    SidebarItem& push_url(const std::string& u) { hx_push_url_ = u; return *this; }
 
     std::string render() const override {
         std::string cls = "ew-sidebar-item";
         if (active_) cls += " ew-sidebar-item-active";
-        return "<a href=\"" + href_ + "\" class=\"" + cls + "\">" + label_ + "</a>";
+        return "<a href=\"" + href_ + "\" class=\"" + cls + "\"" + render_attributes() + ">" + label_ + "</a>";
     }
 };
 
