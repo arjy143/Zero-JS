@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>plainkit · personal websites from plain HTML</title>
+  <meta name="description" content="A no-build, dependency-free starter kit for personal websites: one stylesheet, optional themes and a little opt-in JavaScript.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="kit/base.css">
+  <link rel="stylesheet" href="kit/themes.css">
+  <script src="kit/kit.js"></script>
+  <style>
+    /* Page-specific CSS is fine: the kit is a base, not a cage. */
+    .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; margin-block-end: var(--space); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .mini { min-inline-size: 0; padding: calc(var(--space) * .75); font-size: var(--small); }
+    .mini > * { margin-block: 0 calc(var(--space) * .5); }
+    .mini > :last-child { margin: 0; }
+    .mini .fake-button { display: inline-block; padding: .2rem .7rem; border-radius: var(--radius); background: var(--accent); color: var(--on-accent); font-weight: 600; }
+    .mini .fake-input { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: .2rem .5rem; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--bg); color: var(--muted); }
+    .mini .badges { display: flex; flex-wrap: wrap; gap: .25rem; }
+    .swatches { display: flex; gap: 4px; }
+    .swatches span { inline-size: 1.25rem; block-size: .5rem; border-radius: 2px; }
+    .facts { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; padding: 0; list-style: none; color: var(--muted); font-size: var(--small); }
+    .facts li { margin: 0; }
+    .facts strong { color: var(--fg); }
+  </style>
+</head>
+<body class="wide">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header>
+    <a class="brand" href="index.html">plainkit</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html" aria-current="page">Home</a></li>
+        <li><a href="examples/docs.html">Docs</a></li>
+        <li><a href="#examples">Examples</a></li>
+        <li><a href="template.html">Template</a></li>
+      </ul>
+    </nav>
+    <div class="theme-controls">
+      <label>Theme
+        <select data-pick="theme">
+          <option value="">Auto</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
+      <label>Palette
+        <select data-pick="palette">
+          <option value="">Paper</option>
+          <option value="sepia">Sepia</option>
+          <option value="forest">Forest</option>
+          <option value="grape">Grape</option>
+          <option value="contrast">Contrast</option>
+        </select>
+      </label>
+      <label>Density
+        <select data-pick="density">
+          <option value="">Comfortable</option>
+          <option value="compact">Compact</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="hero-title">
+      <h1 id="hero-title">Personal websites from plain HTML.</h1>
+      <p>plainkit is one stylesheet, a few optional palettes and a small file of opt-in JavaScript. Write semantic HTML with no classes and it already looks finished, in light and dark, and meets WCAG 2.2 AA. There is nothing to install and no build step.</p>
+      <div class="row">
+        <a class="button" href="examples/docs.html">Read the guide</a>
+        <a class="button secondary" href="#start">Copy the starter page</a>
+      </div>
+      <ul class="facts">
+        <li><strong>7.4 KB</strong> of CSS, gzipped</li>
+        <li><strong>0</strong> dependencies</li>
+        <li><strong>0</strong> build steps</li>
+        <li><strong>2</strong> colour schemes × <strong>5</strong> palettes</li>
+      </ul>
+    </section>
+
+    <h2 id="files">What's in the box</h2>
+    <div class="scroll" role="region" aria-labelledby="files-caption" tabindex="0">
+      <table>
+        <caption id="files-caption">Files in the kit</caption>
+        <thead>
+          <tr><th scope="col">File</th><th scope="col">What it does</th><th scope="col">Needed?</th><th scope="col" data-num>Gzipped</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>kit/base.css</code></td><td>Tokens, element styles, page layout, a handful of components. Plain HTML looks finished with just this.</td><td><span class="badge" data-tone="ok">Required</span></td><td data-num>7.4 KB</td></tr>
+          <tr><td><code>kit/themes.css</code></td><td>Four extra palettes: Sepia, Forest, Grape and Contrast. Each works in light and dark.</td><td><span class="badge">Optional</span></td><td data-num>1.5 KB</td></tr>
+          <tr><td><code>kit/kit.js</code></td><td>Opt-in behaviours: remembered theme pickers, copy buttons, tables of contents, sortable and filterable tables, JSON tables, dialogs, form errors.</td><td><span class="badge">Optional</span></td><td data-num>6.3 KB</td></tr>
+          <tr><td><code>template.html</code></td><td>The smallest complete page. Copy it to start.</td><td><span class="badge">Starter</span></td><td data-num>0.6 KB</td></tr>
+          <tr><td><code>examples/</code></td><td>Docs, dashboard, settings form, article and an every-element test page.</td><td><span class="badge">Reference</span></td><td data-num>—</td></tr>
+          <tr><td><code>tools/include.py</code></td><td>Optional 30-line script that stitches shared headers and footers into pages. Python standard library only.</td><td><span class="badge">Optional</span></td><td data-num>0.8 KB</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="themes">Themes</h2>
+    <p>Each palette is shown in its light and dark scheme. These are live previews: every card is ordinary markup with a <code>data-palette</code> attribute, and each half sets <code>data-theme</code>. Choose one to use it across the site. The choice is saved in this browser.</p>
+    <ul class="grid" style="--min: 19rem">
+      <li class="card" data-palette="paper">
+        <h3>Paper <span class="badge">Default</span></h3>
+        <p class="small muted">The default. Neutral and quiet, with a blue accent.</p>
+        <div class="pair" role="img" aria-label="Paper palette in light and dark schemes: text, link, status badges, a field and a button.">
+          <div class="mini" data-theme="light">
+            <p><strong>Light</strong></p>
+            <p>Body text with <u style="color:var(--accent)">a link</u> and <span class="muted">muted notes</span>.</p>
+            <p class="badges"><span class="badge" data-tone="ok">Healthy</span><span class="badge" data-tone="warn">Slow</span><span class="badge" data-tone="bad">Down</span></p>
+            <p><span class="fake-input">name@example.com</span></p>
+            <p><span class="fake-button">Save</span></p>
+          </div>
+          <div class="mini" data-theme="dark">
+            <p><strong>Dark</strong></p>
+            <p>Body text with <u style="color:var(--accent)">a link</u> and <span class="muted">muted notes</span>.</p>
+            <p class="badges"><span class="badge" data-tone="ok">Healthy</span><span class="badge" data-tone="warn">Slow</span><span class="badge" data-tone="bad">Down</span></p>
+            <p><span class="fake-input">name@example.com</span></p>
+            <p><span class="fake-button">Save</span></p>
+          </div>
+        </div>
+        <button type="button" class="secondary" data-pick="palette" value="" data-needs-js>Use Paper</button>
+      </li>
+      <li class="card" data-palette="sepia">
+        <h3>Sepia</h3>
+        <p class="small muted">Warm paper and serif text, for long reading.</p>
+        <div class="pair" role="img" aria-label="Sepia palette in light and dark schemes: text, link, status badges, a field and a button.">
+          <div class="mini" data-theme="light">
+            <p><strong>Light</strong></p>
+            <p>Body text with <u style="color:var(--accent)">a link</u> and <span class="muted">muted notes</span>.</p>
+            <p class="badges"><span class="badge" data-tone="ok">Healthy</span><span class="badge" data-tone="warn">Slow</span><span class="badge" data-tone="bad">Down</span></p>
+            <p><span class="fake-input">name@example.com</span></p>
+            <p><span class="fake-button">Save</span></p>
+          </div>
+          <div class="mini" data-theme="dark">
+            <p><strong>Dark</strong></p>
+            <p>Body text with <u style="color:var(--accent)">a link</u> and <span class="muted">muted notes</span>.</p>
+            <p class="badges"><span class="badge" data-tone="ok">Healthy</span><span class="badge" data-tone="warn">Slow</span><span class="badge" data-tone="bad">Down</span></p>
+            <p><span class="fake-input">name@example.com</span></p>
+            <p><span class="fake-button">Save</span></p>
+          </div>
+        </div>
+        <button type="button" class="secondary" data-pick="palette" value="sepia" data-needs-js>Use Sepia</button>
+      </li>
+      <li class="card" data-palette="forest">
+        <h3>Forest</h3>
+        <p class="small muted">Cool greens with a calm, outdoorsy accent.</p>
+        <div class="pair" role="img" aria-label="Forest palette in light and dark schemes: text, link, status badges, a field and a button.">
+          <div class="mini" data-theme="light">
+            <p><strong>Light</strong></p>
+            <p>Body text with <u style="color:var(--accent)">a link</u> and <span class="muted">muted notes</span>.</p>
+            <p class="badges"><span class="badge" data-tone="ok">Healthy</span><span class="badge" data-tone="warn">Slow</span><span class="badge" data-tone="bad">Down</span></p>
+            <p><span class="fake-input">name@example.com</span></p>
+            <p><span class="fake-button">Save</span></p>
+          </div>
+          <div class="mini" data-theme="dark">
+            <p><strong>Dark</strong></p>
+            <p>Body text with <u style="color:var(--accent)">a link</u> and <span class="muted">muted notes</span>.</p>
+            <p class="badges"><span class="badge" data-tone="ok">Healthy</span><span class="badge" data-tone="warn">Slow</span><span class="badge" data-tone="bad">Down</span></p>
+            <p><span class="fake-input">name@example.com</span></p>
+            <p><span class="fake-button">Save</span></p>
+          </div>
+        </div>
+        <button type="button" class="secondary" data-pick="palette" value="forest" data-needs-js>Use Forest</button>
+      </li>
+      <li class="card" data-palette="grape">
+        <h3>Grape</h3>
+        <p class="small muted">Violet accent, rounded headings, softer corners.</p>
+        <div class="pair" role="img" aria-label="Grape palette in light and dark schemes: text, link, status badges, a field and a button.">
+          <div class="mini" data-theme="light">
+            <p><strong>Light</strong></p>
+            <p>Body text with <u style="color:var(--accent)">a link</u> and <span class="muted">muted notes</span>.</p>
+            <p class="badges"><span class="badge" data-tone="ok">Healthy</span><span class="badge" data-tone="warn">Slow</span><span class="badge" data-tone="bad">Down</span></p>
+            <p><span class="fake-input">name@example.com</span></p>
+            <p><span class="fake-button">Save</span></p>
+          </div>
+          <div class="mini" data-theme="dark">
+            <p><strong>Dark</strong></p>
+            <p>Body text with <u style="color:var(--accent)">a link</u> and <span class="muted">muted notes</span>.</p>
+            <p class="badges"><span class="badge" data-tone="ok">Healthy</span><span class="badge" data-tone="warn">Slow</span><span class="badge" data-tone="bad">Down</span></p>
+            <p><span class="fake-input">name@example.com</span></p>
+            <p><span class="fake-button">Save</span></p>
+          </div>
+        </div>
+        <button type="button" class="secondary" data-pick="palette" value="grape" data-needs-js>Use Grape</button>
+      </li>
+      <li class="card" data-palette="contrast">
+        <h3>Contrast</h3>
+        <p class="small muted">Maximum contrast and heavier underlines.</p>
+        <div class="pair" role="img" aria-label="Contrast palette in light and dark schemes: text, link, status badges, a field and a button.">
+          <div class="mini" data-theme="light">
+            <p><strong>Light</strong></p>
+            <p>Body text with <u style="color:var(--accent)">a link</u> and <span class="muted">muted notes</span>.</p>
+            <p class="badges"><span class="badge" data-tone="ok">Healthy</span><span class="badge" data-tone="warn">Slow</span><span class="badge" data-tone="bad">Down</span></p>
+            <p><span class="fake-input">name@example.com</span></p>
+            <p><span class="fake-button">Save</span></p>
+          </div>
+          <div class="mini" data-theme="dark">
+            <p><strong>Dark</strong></p>
+            <p>Body text with <u style="color:var(--accent)">a link</u> and <span class="muted">muted notes</span>.</p>
+            <p class="badges"><span class="badge" data-tone="ok">Healthy</span><span class="badge" data-tone="warn">Slow</span><span class="badge" data-tone="bad">Down</span></p>
+            <p><span class="fake-input">name@example.com</span></p>
+            <p><span class="fake-button">Save</span></p>
+          </div>
+        </div>
+        <button type="button" class="secondary" data-pick="palette" value="contrast" data-needs-js>Use Contrast</button>
+      </li>
+    </ul>
+
+    <h2 id="examples">Examples</h2>
+    <p>Each example is a single HTML file. View the source: the markup is the documentation.</p>
+    <ul class="grid">
+      <li class="card"><h3><a href="examples/docs.html">Docs</a></h3><p>A three-column guide with sidebar, sticky table of contents and code blocks. It is also the kit's full documentation.</p></li>
+      <li class="card"><h3><a href="examples/dashboard.html">Dashboard</a></h3><p>Ops overview: stat tiles, an accessible bar chart, and a deploys table loaded from JSON that you can filter and sort.</p></li>
+      <li class="card"><h3><a href="examples/form.html">Settings form</a></h3><p>Account settings with fieldsets, hints, inline errors, an error summary and a confirm dialog.</p></li>
+      <li class="card"><h3><a href="examples/article.html">Article</a></h3><p>Long-form writing in the narrow layout, with figures, footnotes, quotes and code.</p></li>
+      <li class="card"><h3><a href="examples/elements.html">Every element</a></h3><p>Every HTML element, with no classes at all. Use it to test a new palette.</p></li>
+      <li class="card"><h3><a href="template.html">Template</a></h3><p>The smallest complete page: skip link, header, nav, scheme picker, main and footer.</p></li>
+    </ul>
+
+    <h2 id="accessibility">Accessibility</h2>
+    <p>The kit targets <a href="https://www.w3.org/TR/WCAG22/">WCAG 2.2</a> level AA. The parts it can handle for you are already in place:</p>
+    <div class="grid" style="--min: 22rem">
+      <section aria-labelledby="a11y-kit">
+        <h3 id="a11y-kit">Built in</h3>
+        <ul>
+          <li>Every text pair in every palette is at least 4.5:1 in light and dark. Form borders and focus rings are at least 3:1.</li>
+          <li>A 3px focus ring on everything focusable, never removed.</li>
+          <li>Links are always underlined, so colour is never the only cue.</li>
+          <li>Buttons, nav links, checkbox rows and selects are at least 44px tall (36px in compact mode).</li>
+          <li>A skip link, landmark-based layout and visible current-page markers.</li>
+          <li>Status badges carry a word and a distinct shape as well as a colour.</li>
+          <li>Respects <code>prefers-color-scheme</code>, <code>prefers-reduced-motion</code> and forced-colours (High Contrast) mode.</li>
+          <li>kit.js announces sorting, filtering and copying through a polite live region, sets <code>aria-sort</code>, and links form errors to their fields.</li>
+        </ul>
+      </section>
+      <section aria-labelledby="a11y-you">
+        <h3 id="a11y-you">Still up to you</h3>
+        <ul>
+          <li>Write alt text for meaningful images, and use <code>alt=""</code> for decorative ones.</li>
+          <li>Keep headings in order. Use one <code>h1</code> per page.</li>
+          <li>Write link text that makes sense out of context: not "click here".</li>
+          <li>Give every form control a <code>&lt;label&gt;</code>.</li>
+          <li>Set <code>lang</code> on <code>&lt;html&gt;</code> and caption your video.</li>
+          <li>If you change colours, recheck contrast. The pairs to check are listed in the README.</li>
+        </ul>
+      </section>
+    </div>
+
+    <h2 id="start">Start a page</h2>
+    <p>Save this as <code>index.html</code> next to the <code>kit/</code> folder and open it in a browser. That is the whole setup.</p>
+    <pre data-copy="starter page"><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Page title · Site name&lt;/title&gt;
+  &lt;meta name="description" content="One sentence about this page."&gt;
+  &lt;meta name="color-scheme" content="light dark"&gt;
+  &lt;link rel="stylesheet" href="kit/base.css"&gt;
+  &lt;script src="kit/kit.js"&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;a class="skip" href="#main"&gt;Skip to content&lt;/a&gt;
+
+  &lt;header&gt;
+    &lt;a class="brand" href="index.html"&gt;Site name&lt;/a&gt;
+    &lt;nav aria-label="Main"&gt;
+      &lt;ul&gt;
+        &lt;li&gt;&lt;a href="template.html" aria-current="page"&gt;Home&lt;/a&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;a href="examples/docs.html"&gt;Docs&lt;/a&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;a href="examples/article.html"&gt;Writing&lt;/a&gt;&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/nav&gt;
+    &lt;div class="theme-controls"&gt;
+      &lt;label&gt;Theme
+        &lt;select data-pick="theme"&gt;
+          &lt;option value=""&gt;Auto&lt;/option&gt;
+          &lt;option value="light"&gt;Light&lt;/option&gt;
+          &lt;option value="dark"&gt;Dark&lt;/option&gt;
+        &lt;/select&gt;
+      &lt;/label&gt;
+    &lt;/div&gt;
+  &lt;/header&gt;
+
+  &lt;main id="main" tabindex="-1"&gt;
+    &lt;h1&gt;Page title&lt;/h1&gt;
+    &lt;p&gt;Write plain HTML. Headings, paragraphs, lists, tables and forms are already styled. No classes needed.&lt;/p&gt;
+  &lt;/main&gt;
+
+  &lt;footer&gt;
+    &lt;p&gt;© 2026 Your name. Built with &lt;a href="README.md"&gt;plainkit&lt;/a&gt;.&lt;/p&gt;
+  &lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+    <p>For several pages with a shared header, see <a href="examples/docs.html#includes">includes</a> in the guide.</p>
+  </main>
+
+  <footer>
+    <p>plainkit: plain HTML, finished. MIT licensed. No trackers, no cookies, no build.</p>
+  </footer>
+</body>
+</html>

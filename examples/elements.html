@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Every element · plainkit theme test</title>
+  <meta name="description" content="Every HTML element with no classes, for testing plainkit palettes and your own CSS.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="../kit/base.css">
+  <link rel="stylesheet" href="../kit/themes.css">
+  <script src="../kit/kit.js"></script>
+</head>
+<body>
+  <header>
+    <a href="../index.html">plainkit</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="docs.html">Docs</a></li>
+        <li><a href="elements.html" aria-current="page">Elements</a></li>
+      </ul>
+    </nav>
+    <label data-needs-js>Theme
+      <select data-pick="theme">
+        <option value="">Auto</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+    </label>
+    <label data-needs-js>Palette
+      <select data-pick="palette">
+        <option value="">Paper</option>
+        <option value="sepia">Sepia</option>
+        <option value="forest">Forest</option>
+        <option value="grape">Grape</option>
+        <option value="contrast">Contrast</option>
+      </select>
+    </label>
+    <label data-needs-js>Density
+      <select data-pick="density">
+        <option value="">Comfortable</option>
+        <option value="compact">Compact</option>
+      </select>
+    </label>
+  </header>
+
+  <main id="main">
+    <hgroup>
+      <h1>Every element</h1>
+      <p>This page has no classes and no page CSS. Each element is styled by <code>base.css</code> alone. Switch palette, scheme and density above to test them.</p>
+    </hgroup>
+
+    <nav aria-label="Sections on this page">
+      <ul>
+        <li><a href="#text">Text</a></li>
+        <li><a href="#inline">Inline</a></li>
+        <li><a href="#lists">Lists</a></li>
+        <li><a href="#blocks">Blocks</a></li>
+        <li><a href="#tables">Tables</a></li>
+        <li><a href="#forms">Forms</a></li>
+        <li><a href="#interactive">Interactive</a></li>
+        <li><a href="#media">Media</a></li>
+        <li><a href="#sections">Sections</a></li>
+      </ul>
+    </nav>
+
+    <section aria-labelledby="text">
+      <h2 id="text">Headings and paragraphs</h2>
+      <h1>Heading 1 inside a section</h1>
+      <h2>Heading 2</h2>
+      <h3>Heading 3</h3>
+      <h4>Heading 4</h4>
+      <h5>Heading 5</h5>
+      <h6>Heading 6</h6>
+      <p>A paragraph is limited to about seventy characters per line so it stays comfortable to read, even when the page itself is wide. This sentence is here to make the paragraph long enough to wrap, so you can see the line height and the measure at work.</p>
+      <p>A second paragraph with <a href="#text">a link</a>, <a href="https://example.com/">an external link</a> and <a href="#text" aria-current="page">a link marked current</a>.</p>
+      <hgroup>
+        <h3>A heading group</h3>
+        <p>With a subtitle paragraph</p>
+      </hgroup>
+    </section>
+
+    <section aria-labelledby="inline">
+      <h2 id="inline">Inline text</h2>
+      <p>
+        <strong>strong</strong>, <b>b</b>, <em>em</em>, <i>i</i>, <u>u</u>, <s>s</s>, <small>small</small>,
+        <mark>mark</mark>, <del>del</del>, <ins>ins</ins>, <sub>sub</sub>script, <sup>sup</sup>erscript,
+        <abbr title="HyperText Markup Language">abbr</abbr>, <dfn>dfn</dfn>, <cite>cite</cite>,
+        <q>q, an inline quotation</q>, <code>code</code>, <kbd>Ctrl</kbd> + <kbd>K</kbd> (kbd),
+        <samp>samp output</samp>, <var>var</var>, <time datetime="2026-12-16">time</time>,
+        <data value="42">data</data>, <span>span</span>, <bdi>إيان</bdi> (bdi), <bdo dir="rtl">bdo</bdo>,
+        <ruby>漢<rp>(</rp><rt>kan</rt><rp>)</rp>字<rp>(</rp><rt>ji</rt><rp>)</rp></ruby> (ruby),
+        line<br>break, and a very­long­word­with­soft­hyphens and wbr: super<wbr>cali<wbr>fragilistic<wbr>expialidocious.
+      </p>
+      <p><math><mi>E</mi><mo>=</mo><mi>m</mi><msup><mi>c</mi><mn>2</mn></msup></math> (MathML)</p>
+    </section>
+
+    <section aria-labelledby="lists">
+      <h2 id="lists">Lists</h2>
+      <ul>
+        <li>Unordered item</li>
+        <li>Item with a nested list
+          <ul>
+            <li>Nested item</li>
+            <li>Nested item</li>
+          </ul>
+        </li>
+        <li>Last item</li>
+      </ul>
+      <ol>
+        <li>Ordered item</li>
+        <li>Ordered item
+          <ol type="a">
+            <li>Nested, lettered</li>
+          </ol>
+        </li>
+        <li>Ordered item</li>
+      </ol>
+      <dl>
+        <dt>Description term</dt>
+        <dd>Description details.</dd>
+        <dt>Another term</dt>
+        <dd>More details, with <a href="#lists">a link</a>.</dd>
+      </dl>
+      <menu>
+        <li><button type="button">Menu button</button></li>
+        <li><button type="button">Another</button></li>
+      </menu>
+    </section>
+
+    <section aria-labelledby="blocks">
+      <h2 id="blocks">Blocks</h2>
+      <blockquote cite="https://example.com/">
+        <p>A blockquote. Quotations get a rule on the left and normal text colour, so they stay readable.</p>
+        <footer>— <cite>Someone, somewhere</cite></footer>
+      </blockquote>
+      <pre tabindex="0">pre: preformatted text keeps   spacing
+  and line breaks, and scrolls sideways when a line is too long to fit in the column without wrapping, like this one.</pre>
+      <pre><code>// pre > code
+function hello(name) {
+  return `Hello, ${name}!`;
+}</code></pre>
+      <figure>
+        <blockquote><p>A quotation inside a figure.</p></blockquote>
+        <figcaption>figcaption: a caption for the figure.</figcaption>
+      </figure>
+      <address>address: Sam Rivera, <a href="mailto:sam@example.com">sam@example.com</a></address>
+      <hr>
+      <p>Above: <code>hr</code>.</p>
+    </section>
+
+    <section aria-labelledby="tables">
+      <h2 id="tables">Tables</h2>
+      <table>
+        <caption>caption: Quarterly figures</caption>
+        <colgroup><col><col><col></colgroup>
+        <thead>
+          <tr><th scope="col">Quarter</th><th scope="col" data-num>Revenue</th><th scope="col" data-num>Change</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Q1</th><td data-num>£12,400</td><td data-num>—</td></tr>
+          <tr><th scope="row">Q2</th><td data-num>£15,100</td><td data-num>+21.8%</td></tr>
+          <tr><th scope="row">Q3</th><td data-num>£14,250</td><td data-num>−5.6%</td></tr>
+        </tbody>
+        <tfoot>
+          <tr><th scope="row">Total</th><td data-num>£41,750</td><td data-num></td></tr>
+        </tfoot>
+      </table>
+    </section>
+
+    <section aria-labelledby="forms">
+      <h2 id="forms">Forms</h2>
+      <form action="#forms" onsubmit="return false">
+        <fieldset>
+          <legend>Text inputs</legend>
+          <label for="f-text">Text</label>
+          <input id="f-text" type="text" placeholder="Placeholder">
+          <label for="f-req">Required</label>
+          <input id="f-req" type="text" required aria-describedby="f-req-hint">
+          <small id="f-req-hint">A hint linked with aria-describedby.</small>
+          <label for="f-email">Email</label>
+          <input id="f-email" type="email" autocomplete="email">
+          <label for="f-password">Password</label>
+          <input id="f-password" type="password" autocomplete="new-password">
+          <label for="f-search">Search</label>
+          <input id="f-search" type="search">
+          <label for="f-tel">Telephone</label>
+          <input id="f-tel" type="tel" autocomplete="tel">
+          <label for="f-url">URL</label>
+          <input id="f-url" type="url">
+          <label for="f-number">Number</label>
+          <input id="f-number" type="number" value="3" min="0" max="10">
+          <label for="f-invalid">Invalid field</label>
+          <input id="f-invalid" type="text" value="not valid" aria-invalid="true" aria-describedby="f-invalid-error">
+          <small id="f-invalid-error">An error message linked to its field. (aria-invalid gives the field its red border.)</small>
+          <label for="f-readonly">Read-only</label>
+          <input id="f-readonly" type="text" value="You can't change this" readonly>
+          <label for="f-disabled">Disabled</label>
+          <input id="f-disabled" type="text" value="Disabled" disabled>
+          <label for="f-list">With datalist</label>
+          <input id="f-list" list="f-fruits">
+          <datalist id="f-fruits"><option value="Apple"><option value="Banana"><option value="Cherry"></datalist>
+        </fieldset>
+        <fieldset>
+          <legend>Dates, ranges and pickers</legend>
+          <label for="f-date">Date</label>
+          <input id="f-date" type="date">
+          <label for="f-time">Time</label>
+          <input id="f-time" type="time">
+          <label for="f-dtl">Date and time</label>
+          <input id="f-dtl" type="datetime-local">
+          <label for="f-month">Month</label>
+          <input id="f-month" type="month">
+          <label for="f-week">Week</label>
+          <input id="f-week" type="week">
+          <label for="f-range">Range</label>
+          <input id="f-range" type="range" min="0" max="100" value="40">
+          <label for="f-color">Colour</label>
+          <input id="f-color" type="color" value="#1f5fd1">
+          <label for="f-file">File</label>
+          <input id="f-file" type="file">
+        </fieldset>
+        <fieldset>
+          <legend>Choices</legend>
+          <label for="f-select">Select</label>
+          <select id="f-select">
+            <optgroup label="Group one"><option>Option 1</option><option>Option 2</option></optgroup>
+            <optgroup label="Group two"><option>Option 3</option></optgroup>
+          </select>
+          <label for="f-multi">Multiple select</label>
+          <select id="f-multi" multiple size="3"><option selected>One</option><option>Two</option><option>Three</option></select>
+          <label for="f-textarea">Textarea</label>
+          <textarea id="f-textarea" rows="3">Textarea grows with its content in browsers that support field-sizing.</textarea>
+          <label><input type="checkbox" checked> Checkbox, checked</label>
+          <label><input type="checkbox"> Checkbox</label>
+          <label><input type="checkbox" disabled> Checkbox, disabled</label>
+          <label><input type="radio" name="f-radio" checked> Radio one</label>
+          <label><input type="radio" name="f-radio"> Radio two</label>
+        </fieldset>
+        <p>
+          <label for="f-out">Output</label>
+          <output id="f-out" for="f-range">40</output>
+        </p>
+        <menu>
+          <li><button>button</button></li>
+          <li><input type="submit" value="input submit"></li>
+          <li><input type="reset" value="input reset"></li>
+          <li><input type="button" value="input button"></li>
+          <li><button type="button" disabled>disabled</button></li>
+        </menu>
+        <input type="hidden" name="hidden" value="hidden input">
+      </form>
+      <label for="f-progress">Progress</label>
+      <progress id="f-progress" value="0.6">60%</progress>
+      <label for="f-meter">Meter</label>
+      <meter id="f-meter" min="0" max="100" low="30" high="80" optimum="90" value="72">72%</meter>
+      <search>
+        <label for="f-site-search">The search element</label>
+        <input id="f-site-search" type="search">
+      </search>
+    </section>
+
+    <section aria-labelledby="interactive">
+      <h2 id="interactive">Interactive</h2>
+      <details>
+        <summary>details and summary</summary>
+        <p>Hidden content, shown when opened.</p>
+      </details>
+      <details open>
+        <summary>details, open</summary>
+        <p>This one starts open.</p>
+      </details>
+      <p><button type="button" data-open="#demo-dialog" data-needs-js>Open a dialog</button></p>
+      <dialog id="demo-dialog" aria-labelledby="demo-dialog-title">
+        <h2 id="demo-dialog-title">dialog</h2>
+        <p>A modal dialog. Press Escape or use the button to close it.</p>
+        <form method="dialog"><button>Close</button></form>
+      </dialog>
+    </section>
+
+    <section aria-labelledby="media">
+      <h2 id="media">Media</h2>
+      <figure>
+        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 240'%3E%3Crect width='640' height='240' fill='%231f5fd1'/%3E%3Ccircle cx='520' cy='60' r='34' fill='%23ffd27a'/%3E%3Cpath d='M0 240 180 90l110 100 90-70 260 120z' fill='%230b2a66'/%3E%3C/svg%3E" width="640" height="240" alt="Flat illustration of dark blue mountains under a yellow sun on a blue sky.">
+        <figcaption>img inside figure, with alt text and figcaption</figcaption>
+      </figure>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20640%2080'%3E%3Crect%20width='640'%20height='80'%20fill='%23282c31'/%3E%3Ctext%20x='20'%20y='48'%20font-family='sans-serif'%20font-size='24'%20fill='%23e6e8eb'%3Epicture:%20dark%20source%3C/text%3E%3C/svg%3E">
+        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 80'%3E%3Crect width='640' height='80' fill='%23e7e8e4'/%3E%3Ctext x='20' y='48' font-family='sans-serif' font-size='24' fill='%231d2125'%3Epicture: light source%3C/text%3E%3C/svg%3E" width="640" height="80" alt="picture element: shows a light or dark image depending on the operating system scheme.">
+      </picture>
+      <p>Inline <code>svg</code>:</p>
+      <svg width="120" height="40" viewBox="0 0 120 40" role="img" aria-label="Three circles"><circle cx="20" cy="20" r="14" fill="currentColor"/><circle cx="60" cy="20" r="14" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="100" cy="20" r="14" style="fill: var(--accent)"/></svg>
+      <p><code>canvas</code> (empty, with fallback text):</p>
+      <canvas width="240" height="60" style="border: 1px solid var(--border)">A blank canvas.</canvas>
+      <p><code>iframe</code> with inline content:</p>
+      <iframe title="Example inline frame" width="320" height="90" srcdoc="&lt;p style='font-family:sans-serif'&gt;Hello from an iframe.&lt;/p&gt;"></iframe>
+      <p><code>video</code> and <code>audio</code> with no media files (controls only):</p>
+      <video controls width="320" height="180" aria-label="Empty video player"></video>
+      <audio controls aria-label="Empty audio player"></audio>
+    </section>
+
+    <section aria-labelledby="sections">
+      <h2 id="sections">Sectioning</h2>
+      <article>
+        <header><h3>An article with its own header</h3></header>
+        <p>Articles, sections and asides inside <code>main</code> are left as plain blocks. Only the page-level header, main and footer get layout.</p>
+        <aside><p>An <code>aside</code> inside the article.</p></aside>
+        <footer><p>The article's footer.</p></footer>
+      </article>
+      <template><p>template content is never shown.</p></template>
+      <noscript><p>noscript: shown only with JavaScript off.</p></noscript>
+    </section>
+  </main>
+
+  <footer>
+    <p>Page footer, with <a href="#main">a link back to the top</a>.</p>
+  </footer>
+</body>
+</html>

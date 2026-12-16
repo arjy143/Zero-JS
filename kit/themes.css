@@ -1,0 +1,93 @@
+/*! plainkit themes.css: extra palettes. Optional; load after base.css.
+ *
+ *   <html data-palette="sepia">        whole site
+ *   <section data-palette="grape">     just one element (it repaints itself)
+ *
+ * Every colour is light-dark(LIGHT, DARK), so each palette follows the scheme
+ * (OS setting or data-theme). All text pairs meet WCAG 2.2 AA (4.5:1) and
+ * borders, focus rings and form edges meet 3:1 in both modes.
+ *
+ * To add your own: copy a block, rename it, change the hex values, and check
+ * the contrast pairs listed in README.md.
+ */
+
+/* Sepia: warm paper, serif text. Good for long reading. */
+[data-palette="sepia"] {
+  --bg:            light-dark(#f7f1e3, #1c1814);
+  --fg:            light-dark(#2b2118, #ebe0cf);
+  --muted:         light-dark(#66543f, #b3a48f);
+  --surface:       light-dark(#efe6d2, #25201a);
+  --surface-2:     light-dark(#e6dac1, #2f2921);
+  --border:        light-dark(#dccfb4, #3b342a);
+  --border-strong: light-dark(#86735b, #85776a);
+  --accent:        light-dark(#9c3d12, #f0a074);
+  --on-accent:     light-dark(#fff, #1c1008);
+  --focus:         light-dark(#9c3d12, #f6b48f);
+  --ok:            light-dark(#3a6419, #9cc77a);
+  --warn:          light-dark(#764d00, #e3b65a);
+  --bad:           light-dark(#a8261a, #ff8f7d);
+  --font: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+  --font-heading: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+  --leading: 1.65;
+}
+
+/* Forest: cool greens, default sans. */
+[data-palette="forest"] {
+  --bg:            light-dark(#f8faf7, #121915);
+  --fg:            light-dark(#1a231c, #e2ebe4);
+  --muted:         light-dark(#53605a, #9fb0a4);
+  --surface:       light-dark(#edf2ec, #19221c);
+  --surface-2:     light-dark(#e1e9df, #222d26);
+  --border:        light-dark(#d4ddd2, #2c3830);
+  --border-strong: light-dark(#76847a, #6f8075);
+  --accent:        light-dark(#1b6842, #6fd09c);
+  --on-accent:     light-dark(#fff, #07140d);
+  --focus:         light-dark(#1b6842, #8fe0b4);
+  --ok:            light-dark(#17703a, #63c985);
+  --warn:          light-dark(#835600, #e2b54a);
+  --bad:           light-dark(#b82424, #ff8a80);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-heading: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Grape: violet accent, rounded headings, softer corners. */
+[data-palette="grape"] {
+  --bg:            light-dark(#fbfaff, #17151d);
+  --fg:            light-dark(#211d2b, #e9e6f0);
+  --muted:         light-dark(#5b556c, #aaa3ba);
+  --surface:       light-dark(#f2effa, #1f1c27);
+  --surface-2:     light-dark(#e8e3f5, #292533);
+  --border:        light-dark(#dcd6ea, #332f3e);
+  --border-strong: light-dark(#817a95, #7a7290);
+  --accent:        light-dark(#6237c9, #b9a0ff);
+  --on-accent:     light-dark(#fff, #160c2e);
+  --focus:         light-dark(#6237c9, #c9b5ff);
+  --ok:            light-dark(#17733a, #63c985);
+  --warn:          light-dark(#875800, #e2b54a);
+  --bad:           light-dark(#bd2525, #ff8a80);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-heading: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", Quicksand, Comfortaa, Manjari, "Arial Rounded MT", system-ui, sans-serif;
+  --radius: 10px;
+}
+
+/* Contrast: maximum contrast, heavier underlines, square corners. For users who need it, or as a test. */
+[data-palette="contrast"] {
+  --bg:            light-dark(#ffffff, #000000);
+  --fg:            light-dark(#000000, #ffffff);
+  --muted:         light-dark(#333333, #d0d0d0);
+  --surface:       light-dark(#f2f2f2, #111111);
+  --surface-2:     light-dark(#e5e5e5, #1e1e1e);
+  --border:        light-dark(#767676, #8a8a8a);
+  --border-strong: light-dark(#000000, #ffffff);
+  --accent:        light-dark(#0040b0, #8fc1ff);
+  --on-accent:     light-dark(#ffffff, #000000);
+  --focus:         light-dark(#000000, #ffd400);
+  --ok:            light-dark(#00602a, #7ee2a0);
+  --warn:          light-dark(#6b4400, #ffd166);
+  --bad:           light-dark(#a00000, #ff9c94);
+  --font: Atkinson Hyperlegible, Verdana, system-ui, sans-serif;
+  --font-heading: Atkinson Hyperlegible, Verdana, system-ui, sans-serif;
+  --radius: 2px;
+}
+[data-palette="contrast"] :where(a) { text-decoration-thickness: 2px; }
+[data-palette="contrast"] :focus-visible { outline-width: 4px; }

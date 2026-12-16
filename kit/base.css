@@ -1,0 +1,846 @@
+/*! plainkit base.css: classless-first stylesheet. No build step, no dependencies.
+ *
+ * Contents
+ *   1. Tokens (colour, type, space) + scheme, palette and density switches
+ *   2. Reset and base type
+ *   3. Links and focus
+ *   4. Text-level elements, lists, quotes, code
+ *   5. Tables
+ *   6. Forms and buttons
+ *   7. Disclosure, dialog, media, progress
+ *   8. Page layout (header / main / footer, nav, body classes, docs grid, skip link)
+ *   9. Small opt-in components (.grid, .card, .stats, .badge, .callout, .row ...)
+ *  10. Utilities, reduced motion, forced colours, print
+ *
+ * Element selectors are wrapped in :where() so their specificity is zero and
+ * your own CSS always wins without !important.
+ */
+
+/* 1. Tokens ---------------------------------------------------------------- */
+
+:root,
+[data-palette="paper"] {
+  color-scheme: light dark;
+
+  --bg:            light-dark(#fbfbfa, #15171a);
+  --fg:            light-dark(#1d2125, #e6e8eb);
+  --muted:         light-dark(#585f69, #a3aab3);
+  --surface:       light-dark(#f1f2ef, #1e2125);
+  --surface-2:     light-dark(#e7e8e4, #282c31);
+  --border:        light-dark(#dcded9, #30343a);
+  --border-strong: light-dark(#80878f, #737b85);
+  --accent:        light-dark(#1f5fd1, #7eaaff);
+  --on-accent:     light-dark(#fff, #0b1220);
+  --focus:         light-dark(#1f5fd1, #9ec0ff);
+  --ok:            light-dark(#17753a, #63c985);
+  --warn:          light-dark(#8a5a00, #e2b54a);
+  --bad:           light-dark(#c02626, #ff8a80);
+
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --font-heading: var(--font);
+  --mono: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --text: 1rem;
+  --leading: 1.6;
+  --h1: clamp(1.875rem, 1.35rem + 2.2vw, 2.75rem);
+  --h2: clamp(1.4rem, 1.2rem + 0.9vw, 1.875rem);
+  --small: 0.875rem;
+
+  --space: 1rem;                       /* the one spacing unit: everything is a multiple */
+  --gutter: clamp(1rem, 4vw, 2rem);
+  --page: 46rem;
+  --measure: 70ch;
+
+  --radius: 6px;
+  --shadow: 0 1px 2px light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.4)),
+            0 6px 20px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.35));
+  --control: 2.75rem;                  /* 44px minimum target size */
+}
+
+/* Scheme: no attribute = follow the OS. These come after the palette rule on purpose. */
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"]  { color-scheme: dark; }
+
+/* Any element with a palette or forced scheme repaints itself, so themes can be previewed inline. */
+:where([data-palette], [data-theme]) {
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+}
+
+/* Density */
+[data-density="compact"] {
+  --text: 0.9375rem;                   /* 15px */
+  --leading: 1.5;
+  --space: 0.75rem;
+  --control: 2.25rem;                  /* 36px: still well above the 24px WCAG 2.2 minimum */
+  --gutter: clamp(0.75rem, 3vw, 1.5rem);
+}
+:where([data-density]) { font-size: var(--text); line-height: var(--leading); }
+
+/* 2. Reset and base type --------------------------------------------------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+:where(html) {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-block: calc(var(--space) * 2);
+  hanging-punctuation: first last;
+}
+
+:where(body) {
+  margin: 0;
+  min-block-size: 100vh;
+  min-block-size: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: var(--text);
+  line-height: var(--leading);
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+
+:where(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-heading);
+  font-weight: 650;
+  line-height: 1.2;
+  text-wrap: balance;
+  margin: calc(var(--space) * 2) 0 calc(var(--space) * 0.5);
+}
+:where(h1) { font-size: var(--h1); letter-spacing: -0.02em; margin-block-start: 0; }
+:where(h2) { font-size: var(--h2); letter-spacing: -0.01em; }
+:where(h3) { font-size: 1.25em; margin-block-start: calc(var(--space) * 1.5); }
+:where(h4) { font-size: 1.0625em; margin-block-start: calc(var(--space) * 1.5); }
+:where(h5, h6) { font-size: 1em; margin-block-start: var(--space); }
+:where(h6) { color: var(--muted); }
+:where(:is(h1, h2, h3, h4, h5, h6):first-child) { margin-block-start: 0; }
+
+:where(hgroup) { margin-block-end: var(--space); }
+:where(hgroup > *) { margin-block: 0; }
+:where(hgroup > p) { color: var(--muted); font-size: 1.125em; margin-block-start: calc(var(--space) * 0.25); }
+
+:where(p, ul, ol, dl, pre, blockquote, figure, table, details, fieldset, address, menu, hr, form, search, nav) {
+  margin-block: 0 var(--space);
+}
+:where(p, li) { max-width: var(--measure); text-wrap: pretty; }
+
+/* 3. Links and focus ------------------------------------------------------- */
+/* was: 4. Links and focus ------------------------------------------------------- */
+
+/* Links are always underlined: colour is never the only cue (WCAG 1.4.1). */
+:where(a) {
+  color: var(--accent);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+:where(a:hover) { text-decoration-thickness: 2px; }
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+:where(main, [tabindex="-1"]):focus:not(:focus-visible) { outline: none; }
+
+/* 4. Text-level elements --------------------------------------------------- */
+
+:where(small) { font-size: var(--small); }
+:where(strong, b) { font-weight: 650; }
+:where(mark) {
+  background-color: color-mix(in srgb, var(--warn) 30%, var(--bg));
+  color: var(--fg);
+  padding-inline: 0.15em;
+  border-radius: 2px;
+}
+:where(abbr[title]) { text-decoration: underline dotted; text-underline-offset: 0.2em; cursor: help; }
+:where(del) { color: var(--muted); }
+:where(ins) { text-decoration-color: var(--ok); }
+:where(sub, sup) { font-size: 0.75em; line-height: 0; position: relative; vertical-align: baseline; }
+:where(sup) { top: -0.5em; }
+:where(sub) { bottom: -0.25em; }
+:where(dfn) { font-style: italic; font-weight: 600; }
+:where(cite) { font-style: italic; }
+:where(q) { quotes: "“" "”" "‘" "’"; }
+
+:where(code, kbd, samp, pre, var) { font-family: var(--mono); font-size: 0.9em; }
+:where(var) { font-style: italic; }
+:where(code, samp) {
+  padding: 0.1em 0.3em;
+  border-radius: 4px;
+  background-color: var(--surface-2);
+}
+:where(kbd) {
+  padding: 0.1em 0.4em;
+  border: 1px solid var(--border-strong);
+  border-block-end-width: 2px;
+  border-radius: 4px;
+  background-color: var(--surface);
+  white-space: nowrap;
+}
+:where(pre) {
+  position: relative;
+  padding: var(--space);
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--surface);
+  line-height: 1.5;
+  tab-size: 2;
+}
+:where(pre code) { padding: 0; background: none; font-size: inherit; }
+
+:where(ul, ol) { padding-inline-start: 1.5em; }
+:where(li) { margin-block: 0.25em; }
+:where(li > :is(ul, ol)) { margin-block: 0.25em 0; }
+:where(dt) { font-weight: 650; }
+:where(dd) { margin: 0 0 calc(var(--space) * 0.5) var(--space); }
+:where(menu) { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: calc(var(--space) * 0.5); }
+
+:where(blockquote) {
+  margin-inline: 0;
+  padding: calc(var(--space) * 0.25) 0 calc(var(--space) * 0.25) var(--space);
+  border-inline-start: 4px solid var(--border-strong);
+  color: var(--fg);
+  font-size: 1.0625em;
+}
+:where(blockquote > :last-child) { margin-block-end: 0; }
+:where(blockquote footer, figcaption) { color: var(--muted); font-size: var(--small); }
+
+:where(hr) {
+  block-size: 0;
+  border: 0;
+  border-block-start: 1px solid var(--border);
+  margin-block: calc(var(--space) * 2);
+}
+
+:where(address) { font-style: normal; }
+
+:where(figure) { margin-inline: 0; }
+:where(figcaption) { margin-block-start: calc(var(--space) * 0.5); }
+
+/* 5. Tables ---------------------------------------------------------------- */
+
+:where(table) {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+:where(caption) {
+  caption-side: top;
+  text-align: start;
+  font-weight: 650;
+  padding-block-end: calc(var(--space) * 0.5);
+}
+:where(th, td) {
+  padding: calc(var(--space) * 0.5) calc(var(--space) * 0.75);
+  border-block-end: 1px solid var(--border);
+  text-align: start;
+  vertical-align: top;
+}
+:where(thead th) {
+  border-block-end: 2px solid var(--border-strong);
+  font-size: var(--small);
+  font-weight: 650;
+  vertical-align: bottom;
+}
+:where(tfoot) { font-weight: 650; }
+:where(tfoot td, tfoot th) { border-block-end: 0; border-block-start: 2px solid var(--border-strong); }
+:where(tbody tr:hover) { background-color: var(--surface); }
+:where(th, td)[data-num], .num { text-align: end; font-variant-numeric: tabular-nums; }
+
+/* Sortable headers (kit.js turns them into buttons). */
+th > button[data-sort] {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  min-block-size: 1.5rem;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 650;
+  color: inherit;
+}
+:where(th > button[data-sort])::after { content: "↕"; color: var(--muted); font-size: 0.9em; }
+:where(th[aria-sort="ascending"] > button[data-sort])::after { content: "↑"; color: var(--fg); }
+:where(th[aria-sort="descending"] > button[data-sort])::after { content: "↓"; color: var(--fg); }
+th > button[data-sort]:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+
+/* Wrap wide tables: <div class="scroll" role="region" aria-label="…" tabindex="0"> */
+.scroll {
+  overflow-x: auto;
+  margin-block-end: var(--space);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.scroll > table { margin: 0; }
+.scroll :where(caption) { padding: calc(var(--space) * 0.75) calc(var(--space) * 0.75) calc(var(--space) * 0.5); }
+
+/* 6. Forms and buttons ----------------------------------------------------- */
+
+:where(fieldset) {
+  min-inline-size: 0;
+  padding: var(--space) calc(var(--space) * 1.25) calc(var(--space) * 0.25);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+:where(legend) { padding-inline: 0.35em; font-weight: 650; }
+
+:where(label) {
+  display: block;
+  margin-block-end: calc(var(--space) * 0.25);
+  font-weight: 600;
+}
+/* Required marker for <label for> + required control. The control itself carries `required`. */
+:where(label):has(+ :is(input, select, textarea):required)::after {
+  content: " *";
+  color: var(--bad);
+}
+
+/* Checkbox / radio rows: the whole label is a 44px target. */
+:where(label):has(> :is(input[type="checkbox"], input[type="radio"])) {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  min-block-size: var(--control);
+  margin: 0;
+  font-weight: 400;
+  cursor: pointer;
+}
+:where(input[type="checkbox"], input[type="radio"]) {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin: 0;
+  flex: none;
+  accent-color: var(--accent);
+}
+
+:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="submit"], [type="reset"], [type="button"], [type="image"], [type="hidden"]), select, textarea) {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 36rem;
+  min-block-size: var(--control);
+  margin-block-end: var(--space);
+  padding: calc(var(--space) * 0.5) calc(var(--space) * 0.75);
+  border: 1px solid var(--border-strong);   /* 3:1 against --bg (WCAG 1.4.11) */
+  border-radius: var(--radius);
+  background-color: var(--bg);
+  color: var(--fg);
+  font: inherit;
+}
+:where(textarea) { min-block-size: calc(var(--control) * 2.5); resize: vertical; field-sizing: content; }
+:where(select) { cursor: pointer; }
+:where(select[multiple]) { padding: calc(var(--space) * 0.25); }
+:where(input, select, textarea)::placeholder { color: var(--muted); opacity: 1; }
+:where(input, select, textarea):focus-visible { outline-offset: 0; border-color: var(--focus); }
+:where(input, select, textarea, button):disabled { opacity: 0.6; cursor: not-allowed; }
+:where(input, select, textarea)[readonly] { background-color: var(--surface); }
+
+:where(input[type="range"]) { inline-size: 100%; max-inline-size: 36rem; min-block-size: var(--control); accent-color: var(--accent); margin-block-end: var(--space); }
+:where(input[type="color"]) {
+  inline-size: calc(var(--control) * 1.5);
+  block-size: var(--control);
+  padding: 0.2rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background-color: var(--bg);
+  margin-block-end: var(--space);
+}
+:where(input[type="file"]) { display: block; margin-block-end: var(--space); font: inherit; max-inline-size: 100%; }
+:where(input[type="file"])::file-selector-button {
+  min-block-size: var(--control);
+  margin-inline-end: 0.75em;
+  padding-inline: var(--space);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background-color: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Field-level hints and errors: <small id="x-hint"> or <p class="error" id="x-error"> next to the control, linked with aria-describedby. */
+:where(label + :is(input, select, textarea):has(+ :is(small, .hint, .error))) { margin-block-end: calc(var(--space) * 0.25); }
+:where(label ~ small), .hint {
+  display: block;
+  max-inline-size: 36rem;
+  margin-block: 0 var(--space);
+  color: var(--muted);
+  font-size: var(--small);
+}
+.error {
+  display: block;
+  margin-block: 0 var(--space);
+  color: var(--bad);
+  font-size: var(--small);
+  font-weight: 600;
+}
+.error:empty { display: none; }
+.error::before { content: "⚠ "; }
+:where(input, select, textarea)[aria-invalid="true"] {
+  border-color: var(--bad);
+  border-width: 2px;
+}
+
+/* Buttons. <button> is accent-filled; .secondary is outlined; a.button is a link that looks like a button (still underlined). */
+:where(button, input:is([type="submit"], [type="reset"], [type="button"])), .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-block-size: var(--control);
+  min-inline-size: var(--control);
+  padding: calc(var(--space) * 0.4) calc(var(--space) * 1.1);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background-color: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+:where(button, input:is([type="submit"], [type="reset"], [type="button"])):hover, .button:hover {
+  background-color: color-mix(in srgb, var(--accent) 88%, var(--fg));
+}
+:where(input[type="reset"]), :where(button).secondary, .button.secondary, input.secondary {
+  border-color: var(--border-strong);
+  background-color: var(--bg);
+  color: var(--fg);
+}
+:where(input[type="reset"]):hover, :where(button).secondary:hover, .button.secondary:hover, input.secondary:hover {
+  background-color: var(--surface-2);
+}
+:where(button).danger, .button.danger {
+  border-color: var(--bad);
+  background-color: var(--bad);
+  color: light-dark(#fff, #1a0605);
+}
+:where(button).danger:hover, .button.danger:hover { background-color: color-mix(in srgb, var(--bad) 85%, var(--fg)); }
+:where(button[aria-pressed="true"]) { box-shadow: inset 0 0 0 2px var(--on-accent); }
+
+/* 7. Disclosure, dialog, media, progress ---------------------------------- */
+
+:where(details) {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0 var(--space);
+}
+:where(summary) {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  min-block-size: var(--control);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+:where(summary)::-webkit-details-marker { display: none; }
+:where(summary)::before { content: "▸"; color: var(--muted); transition: rotate 0.15s; }
+:where(details[open] > summary)::before { rotate: 90deg; }
+:where(details[open] > summary) { margin-block-end: calc(var(--space) * 0.5); }
+:where(details) > :last-child:not(summary) { margin-block-end: var(--space); }
+
+:where(dialog) {
+  inline-size: min(32rem, calc(100% - var(--gutter) * 2));
+  max-block-size: calc(100dvh - var(--gutter) * 2);
+  padding: calc(var(--space) * 1.5);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 1.5);
+  background-color: var(--bg);
+  color: var(--fg);
+  box-shadow: var(--shadow);
+}
+:where(dialog)::backdrop { background-color: rgb(0 0 0 / 0.5); }
+:where(dialog > :last-child) { margin-block-end: 0; }
+
+:where(img, svg, video, canvas, picture, iframe) { max-inline-size: 100%; }
+:where(img, video) { block-size: auto; }
+:where(img, video, canvas, picture) { display: block; border-radius: var(--radius); }
+:where(iframe) { border: 1px solid var(--border); border-radius: var(--radius); }
+
+:where(progress, meter) {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 36rem;
+  block-size: 0.75rem;
+  margin-block-end: var(--space);
+  accent-color: var(--accent);
+}
+
+/* 8. Page layout: after the element defaults, so contextual rules win ------ */
+
+/* Full-bleed bands; content centred by padding, so no wrapper divs are needed. */
+:where(body > header, body > main, body > footer) {
+  padding-inline: max(var(--gutter), calc((100% - var(--page)) / 2));
+}
+:where(body > header) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--space) * 0.5) var(--space);
+  padding-block: calc(var(--space) * 0.5);
+  border-block-end: 1px solid var(--border);
+}
+:where(body > main) {
+  flex: 1 0 auto;
+  padding-block: calc(var(--space) * 2.5) calc(var(--space) * 4);
+}
+:where(body > footer) {
+  padding-block: calc(var(--space) * 1.5);
+  border-block-start: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--muted);
+  font-size: var(--small);
+}
+:where(body > footer p) { margin-block: calc(var(--space) * 0.25); }
+
+/* .brand, or (classless) the first link in the page header. */
+.brand,
+body > header > a:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-block-size: var(--control);
+  margin-inline-end: auto;
+  font-weight: 700;
+  font-size: 1.0625em;
+  color: var(--fg);
+}
+
+/* A list inside a nav becomes a row of 44px links. */
+:where(nav :is(ul, ol)) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: calc(var(--space) * 0.25);
+}
+:where(nav li) { margin: 0; max-width: none; }
+:where(nav li > a) {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--control);
+  padding-inline: calc(var(--space) * 0.5);
+  color: var(--fg);
+  text-decoration-color: var(--border-strong);
+}
+:where(nav a[aria-current="page"]),
+:where(nav a[aria-current="true"]),
+:where(nav a[aria-current="location"]) {
+  font-weight: 600;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 3px;
+}
+
+/* Header keeps nav to the right of .brand; .theme-controls sits last. */
+:where(body > header > nav) { display: flex; margin: 0; }
+.theme-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--space) * 0.5);
+  font-size: var(--small);
+}
+.theme-controls :where(label),
+body > header > label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  margin: 0;
+  font-weight: 500;
+}
+body > header > label { font-size: var(--small); }
+.theme-controls :where(select),
+body > header > label > select { inline-size: auto; min-inline-size: 0; margin: 0; font-size: var(--small); }
+/* Pickers need kit.js. Without it they would do nothing, so hide them. */
+html:not(.js) .theme-controls,
+html:not(.js) [data-needs-js] { display: none; }
+
+/* Body widths */
+.narrow { --page: 38rem; }
+.wide   { --page: 80rem; }
+.docs   { --page: 78rem; }
+
+/* Docs: sidebar nav | article | nav[data-toc] */
+.docs > main {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr) 12rem;
+  gap: calc(var(--space) * 2.5);
+  align-items: start;
+}
+.docs > main > nav {
+  position: sticky;
+  top: var(--space);
+  max-block-size: calc(100dvh - var(--space) * 2);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-size: var(--small);
+}
+.docs > main > nav :where(ul, ol) { flex-direction: column; }
+.docs > main > nav :where(ul ul, ol ol) { padding-inline-start: var(--space); }
+.docs > main > nav :where(h2, h3, p) {
+  font-size: var(--small);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin: var(--space) 0 calc(var(--space) * 0.25);
+  padding-inline: calc(var(--space) * 0.5);
+}
+.docs > main > nav :where(:first-child) { margin-block-start: 0; }
+.docs > main > nav a { min-block-size: var(--control); }
+.docs > main > article { min-inline-size: 0; }
+
+@media (max-width: 70rem) {
+  .docs > main { grid-template-columns: 13rem minmax(0, 1fr); }
+  .docs > main > nav[data-toc] { display: none; }
+}
+@media (max-width: 48rem) {
+  .docs > main { grid-template-columns: minmax(0, 1fr); gap: var(--space); }
+  .docs > main > nav {
+    position: static;
+    max-block-size: none;
+    padding-block-end: var(--space);
+    border-block-end: 1px solid var(--border);
+  }
+  .docs > main > nav :where(ul, ol) { flex-direction: row; }
+}
+
+/* Skip link: invisible until focused. */
+.skip:not(:focus) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip:focus {
+  position: absolute;
+  inset-block-start: calc(var(--space) * 0.5);
+  inset-inline-start: calc(var(--space) * 0.5);
+  z-index: 100;
+  padding: calc(var(--space) * 0.5) var(--space);
+  border-radius: var(--radius);
+  background-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  box-shadow: var(--shadow);
+}
+
+/* 9. Opt-in components ----------------------------------------------------- */
+
+/* Auto-fitting grid. Set --min to change the column width. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--min, 16rem)), 1fr));
+  gap: var(--space);
+  margin-block-end: var(--space);
+  padding: 0;
+  list-style: none;
+}
+.grid > * { margin: 0; max-width: none; }
+
+/* Card: any element. A card whose heading contains a link becomes fully clickable. */
+.card {
+  position: relative;
+  padding: var(--space) calc(var(--space) * 1.25);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--surface);
+  color: var(--fg);
+}
+.card > :last-child { margin-block-end: 0; }
+.card :where(h2, h3, h4) { margin-block-start: 0; font-size: 1.125em; }
+.card:has(> :is(h2, h3, h4) > a:only-child) :is(h2, h3, h4) > a::after { content: ""; position: absolute; inset: 0; }
+.card:has(> :is(h2, h3, h4) > a:only-child):hover { border-color: var(--border-strong); }
+
+/* Stat tiles: <dl class="stats"><div><dt>Label</dt><dd>Value</dd><dd>note</dd></div></dl> */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: var(--space);
+  margin-block-end: calc(var(--space) * 1.5);
+}
+.stats > div {
+  padding: var(--space) calc(var(--space) * 1.25);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--surface);
+}
+.stats dt { font-size: var(--small); font-weight: 500; color: var(--muted); }
+.stats dd { margin: 0; }
+.stats dd:first-of-type {
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  font-weight: 650;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.stats dd + dd { font-size: var(--small); color: var(--muted); }
+
+/* Badges: <span class="badge" data-tone="ok|warn|bad">Label</span>. The word is the message; colour only supports it. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.05em 0.55em;
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-radius: 999px;
+  background-color: var(--surface-2);
+  color: var(--fg);
+  font-size: var(--small);
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.badge[data-tone]::before { content: ""; inline-size: 0.5em; block-size: 0.5em; border-radius: 50%; background-color: currentColor; }
+.badge[data-tone="bad"]::before { border-radius: 1px; rotate: 45deg; }          /* shape differs per tone, too */
+.badge[data-tone="warn"]::before { border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.badge[data-tone="ok"]   { color: var(--ok);   background-color: color-mix(in srgb, var(--ok) 10%, var(--bg)); }
+.badge[data-tone="warn"] { color: var(--warn); background-color: color-mix(in srgb, var(--warn) 10%, var(--bg)); }
+.badge[data-tone="bad"]  { color: var(--bad);  background-color: color-mix(in srgb, var(--bad) 8%, var(--bg)); }
+
+/* Callouts: <aside class="callout" data-tone="warn"><strong>Heads up</strong><p>…</p></aside> */
+.callout {
+  --tone: var(--accent);
+  margin-block: 0 var(--space);
+  padding: calc(var(--space) * 0.75) var(--space);
+  border: 1px solid color-mix(in srgb, var(--tone) 40%, var(--border));
+  border-inline-start: 4px solid var(--tone);
+  border-radius: var(--radius);
+  background-color: color-mix(in srgb, var(--tone) 6%, var(--bg));
+}
+.callout[data-tone="ok"]   { --tone: var(--ok); }
+.callout[data-tone="warn"] { --tone: var(--warn); }
+.callout[data-tone="bad"]  { --tone: var(--bad); }
+.callout > :last-child { margin-block-end: 0; }
+.callout > strong:first-child { display: block; margin-block-end: calc(var(--space) * 0.25); }
+
+/* Row: buttons and inline things with a gap. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--space) * 0.5);
+  margin-block-end: var(--space);
+}
+.row > * { margin-block: 0; }
+.row > :where(input, select) { inline-size: auto; flex: 1 1 14rem; }
+
+/* Hero: first section on a landing page. */
+.hero {
+  padding-block: calc(var(--space) * 2) calc(var(--space) * 2.5);
+}
+.hero :where(h1) { font-size: clamp(2.25rem, 1.5rem + 3.5vw, 3.75rem); max-inline-size: 18ch; }
+.hero :where(p) { font-size: 1.1875em; color: var(--muted); max-width: 52ch; }
+
+/* Bar chart: <ol class="bars" style="--max: 40"><li style="--v: 12"><span>Mon</span><b>12</b></li>…</ol>.
+   Pair it with a table view of the same numbers. */
+.bars {
+  --h: 10rem;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;                                  /* surface gap between adjacent bars */
+  block-size: calc(var(--h) + 2rem);
+  margin: 0 0 calc(var(--space) + 1.75rem);  /* room for the category labels */
+  padding: 2rem 0 0;                         /* room for the value tooltip */
+  list-style: none;
+  border-block-end: 1px solid var(--border-strong);
+  background: repeating-linear-gradient(to top, transparent 0 calc(var(--h) / 4 - 1px), var(--border) 0 calc(var(--h) / 4)) content-box;
+}
+.bars > li {
+  position: relative;
+  flex: 1 1 0;
+  max-inline-size: 3rem;
+  block-size: calc(var(--h) * var(--v) / var(--max, 100));
+  min-block-size: 2px;
+  margin: 0;
+  border-radius: 4px 4px 0 0;
+  background-color: var(--accent);
+  outline-offset: 2px;
+}
+.bars > li > span {           /* category label under the bar */
+  position: absolute;
+  inset-block-start: calc(100% + 0.35rem);
+  inset-inline: -1rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.bars > li > b {              /* value, shown on hover/focus as a tooltip */
+  position: absolute;
+  inset-block-end: calc(100% + 0.35rem);
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  padding: 0.1rem 0.45rem;
+  border-radius: 4px;
+  background-color: var(--fg);
+  color: var(--bg);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+.bars > li::before { content: ""; position: absolute; inset: -2rem -1px 0; }   /* hit area taller than the bar */
+.bars > li:is(:hover, :focus-visible) { background-color: color-mix(in srgb, var(--accent) 80%, var(--fg)); }
+.bars > li:is(:hover, :focus-visible) > b,
+.bars > li[data-label] > b { opacity: 1; }
+
+/* 10. Utilities ------------------------------------------------------------ */
+
+.muted { color: var(--muted); }
+.small { font-size: var(--small); }
+.mono  { font-family: var(--mono); }
+.center { text-align: center; }
+.full { max-width: none; }
+.visually-hidden:not(:focus, :active) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+[hidden] { display: none !important; }
+
+/* Copy button added by kit.js to pre[data-copy] */
+.copy-button {
+  position: absolute;
+  inset-block-start: calc(var(--space) * 0.4);
+  inset-inline-end: calc(var(--space) * 0.4);
+  min-block-size: 2rem;
+  padding: 0.2rem 0.7rem;
+  font-family: var(--font);
+  font-size: var(--small);
+}
+pre[data-copy] { padding-inline-end: 6rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(html) { scroll-behavior: smooth; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* Windows High Contrast / forced colours: keep focus, badges and bars visible. */
+@media (forced-colors: active) {
+  :focus-visible { outline-color: Highlight; }
+  .badge, .card, .stats > div, .callout { border: 1px solid CanvasText; }
+  .bars > li { background-color: CanvasText; forced-color-adjust: none; }
+  .bars > li > b { background-color: Canvas; color: CanvasText; border: 1px solid CanvasText; }
+}
+
+@media print {
+  :root { color-scheme: light; }
+  .theme-controls, .skip, .copy-button, body > header > nav, nav[data-toc] { display: none !important; }
+  .docs > main { display: block; }
+  .docs > main > nav { display: none; }
+  :where(a[href^="http"])::after { content: " (" attr(href) ")"; font-size: 0.85em; color: var(--muted); }
+  :where(pre, blockquote, table, figure, .card) { break-inside: avoid; }
+}

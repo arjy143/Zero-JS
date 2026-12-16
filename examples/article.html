@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en" data-palette="sepia">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A website you can finish · Notes</title>
+  <meta name="description" content="Why my personal site is plain HTML files with one stylesheet, and what I stopped worrying about once it was.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="../kit/base.css">
+  <link rel="stylesheet" href="../kit/themes.css">
+  <script src="../kit/kit.js"></script>
+  <style>
+    .byline { color: var(--muted); font-size: var(--small); }
+    .pull { margin-block: calc(var(--space) * 2); padding: 0; border: 0; font-family: var(--font-heading); font-size: 1.45em; line-height: 1.35; text-wrap: balance; }
+    .pull::before { content: ""; display: block; inline-size: 3rem; block-size: 3px; margin-block-end: var(--space); background: var(--accent); }
+    .diagram { inline-size: 100%; block-size: auto; color: var(--fg); }
+    .footnotes { font-size: var(--small); }
+  </style>
+</head>
+<body class="narrow">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header>
+    <a class="brand" href="../index.html">Notes</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="article.html" aria-current="page">Writing</a></li>
+        <li><a href="docs.html">About</a></li>
+      </ul>
+    </nav>
+    <div class="theme-controls">
+      <label>Theme
+        <select data-pick="theme">
+          <option value="">Auto</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article>
+      <header>
+        <h1>A website you can finish</h1>
+        <p class="byline">By Sam Rivera · <time datetime="2026-12-02">2 December 2026</time> · 6 minute read</p>
+      </header>
+
+      <p>For about ten years my personal site was never finished. It wasn't broken, just never <em>done</em>. Each redesign started with a new framework, a new build tool and a new way to write content. Each one ended the same way: a half-migrated archive, a dependency warning, and a blog post about the redesign instead of about anything else.</p>
+
+      <p>Last spring I deleted all of it and wrote eleven HTML files by hand. This is what happened next.</p>
+
+      <h2 id="what-changed">What changed</h2>
+
+      <p>The new site is a folder. Each page is one file you could open by double-clicking. There is one stylesheet, written so that ordinary HTML (headings, paragraphs, lists, tables) looks right without any classes. A shared header gets pasted in by a script of about thirty lines, and I could stop using even that tomorrow.</p>
+
+      <figure>
+        <svg class="diagram" viewBox="0 0 600 170" role="img" aria-labelledby="diagram-title diagram-desc">
+          <title id="diagram-title">Before and after</title>
+          <desc id="diagram-desc">Before: source files go through a bundler, a framework and a build step before becoming the site. After: HTML files are the site.</desc>
+          <g fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="10" y="20" width="100" height="44" rx="6"/>
+            <rect x="160" y="20" width="100" height="44" rx="6"/>
+            <rect x="310" y="20" width="100" height="44" rx="6"/>
+            <rect x="460" y="20" width="120" height="44" rx="6"/>
+            <path d="M110 42h44m-8-6 8 6-8 6M260 42h44m-8-6 8 6-8 6M410 42h44m-8-6 8 6-8 6"/>
+            <rect x="10" y="110" width="100" height="44" rx="6"/>
+            <rect x="460" y="110" width="120" height="44" rx="6" style="stroke: var(--accent)" stroke-width="3"/>
+            <path d="M110 132h344m-8-6 8 6-8 6" style="stroke: var(--accent)"/>
+          </g>
+          <g fill="currentColor" font-family="system-ui, sans-serif" font-size="15" text-anchor="middle">
+            <text x="60" y="47">Markdown</text>
+            <text x="210" y="47">Bundler</text>
+            <text x="360" y="47">Framework</text>
+            <text x="520" y="47">Site</text>
+            <text x="60" y="137">HTML</text>
+            <text x="520" y="137">Site</text>
+            <text x="285" y="124" font-size="13">nothing in between</text>
+          </g>
+        </svg>
+        <figcaption>Top: the old pipeline. Bottom: the new one. The site at the end is the same.</figcaption>
+      </figure>
+
+      <p>None of this is new. It is how websites were made in 1998. The difference is that browsers have caught up. Modern CSS has custom properties, <code>light-dark()</code> for dark mode, <code>:has()</code> for the small cases where you need a parent selector, and <code>clamp()</code> for fluid type. Most of what I once used a toolchain for is now a few lines in one file.</p>
+
+      <h2 id="what-i-stopped-doing">What I stopped doing</h2>
+
+      <ol>
+        <li><strong>Upgrading.</strong> There is nothing to upgrade. The oldest page on the site still renders exactly as it did.</li>
+        <li><strong>Choosing.</strong> No more comparing static site generators on a Sunday afternoon.</li>
+        <li><strong>Waiting.</strong> Saving the file is the build. Reloading the browser is the deploy preview.</li>
+        <li><strong>Apologising.</strong> The site works with JavaScript off, on a slow phone, and in a screen reader, because there is so little in the way.</li>
+      </ol>
+
+      <blockquote class="pull">
+        <p>The best feature of a plain HTML site is that it stays finished.</p>
+      </blockquote>
+
+      <h2 id="what-i-miss">What I miss</h2>
+
+      <p>Less than I expected. I miss writing in Markdown a little. I've found that writing <code>&lt;p&gt;</code> is not much slower once your editor closes tags for you.<sup><a href="#fn1" id="ref1" aria-describedby="notes-title">1</a></sup> I miss automatic tag pages. I now keep one hand-written index, which turns out to be more useful because I can write a sentence about each post.</p>
+
+      <p>The thing I was most worried about was consistency. With no templates, wouldn't every page drift? In practice the stylesheet does the work. When the defaults for <code>h2</code>, <code>table</code> and <code>blockquote</code> are good, there's nothing to drift <em>from</em>.</p>
+
+      <aside class="callout" aria-label="Tip">
+        <strong>If you try this</strong>
+        <p>Start from one complete page and copy it. Resist the urge to abstract until you have at least five pages that need the same change.</p>
+      </aside>
+
+      <h2 id="numbers">The numbers</h2>
+
+      <table>
+        <caption>Home page, before and after</caption>
+        <thead>
+          <tr><th scope="col">Measure</th><th scope="col" data-num>Before</th><th scope="col" data-num>After</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Page weight</th><td data-num>412 KB</td><td data-num>14 KB</td></tr>
+          <tr><th scope="row">Requests</th><td data-num>23</td><td data-num>3</td></tr>
+          <tr><th scope="row">Dependencies</th><td data-num>1,184</td><td data-num>0</td></tr>
+          <tr><th scope="row">Time to build</th><td data-num>38 s</td><td data-num>0 s</td></tr>
+        </tbody>
+      </table>
+
+      <p>The page weight matters less to me than the last line. When there is nothing to build, there is nothing to break.<sup><a href="#fn2" id="ref2" aria-describedby="notes-title">2</a></sup></p>
+
+      <h2 id="how">How to start</h2>
+
+      <p>Make a folder. Put a stylesheet in it. Write one page:</p>
+
+<pre><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+&lt;title&gt;Hello&lt;/title&gt;
+&lt;link rel="stylesheet" href="kit/base.css"&gt;
+&lt;main&gt;&lt;h1&gt;Hello&lt;/h1&gt;&lt;p&gt;It works.&lt;/p&gt;&lt;/main&gt;</code></pre>
+
+      <p>Open it. That's the whole tutorial. When you want a second page, copy the first one.</p>
+
+      <hr>
+
+      <section class="footnotes" aria-labelledby="notes-title">
+        <h2 id="notes-title">Notes</h2>
+        <ol>
+          <li id="fn1">I write longer drafts in a plain text file and add the tags at the end. It takes about five minutes a post. <a href="#ref1" aria-label="Back to reference 1">↩</a></li>
+          <li id="fn2">Hosting is the one moving part left. Any static host works, and so does a single <code>rsync</code> command. <a href="#ref2" aria-label="Back to reference 2">↩</a></li>
+        </ol>
+      </section>
+    </article>
+  </main>
+
+  <footer>
+    <p>© 2026 Sam Rivera. Written in HTML. <a href="../index.html">Made with plainkit</a>.</p>
+  </footer>
+</body>
+</html>

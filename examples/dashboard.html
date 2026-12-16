@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en" data-density="compact">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Production overview · Ops</title>
+  <meta name="description" content="Example ops dashboard built with plainkit: stat tiles, a bar chart, service status and a deploys table loaded from JSON.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="../kit/base.css">
+  <link rel="stylesheet" href="../kit/themes.css">
+  <script src="../kit/kit.js"></script>
+  <style>
+    .split { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space); margin-block-end: calc(var(--space) * 1.5); }
+    @media (max-width: 56rem) { .split { grid-template-columns: minmax(0, 1fr); } }
+    .services { list-style: none; padding: 0; margin: 0; }
+    .services li { display: flex; justify-content: space-between; align-items: center; gap: var(--space); margin: 0; padding-block: calc(var(--space) * .5); border-block-end: 1px solid var(--border); max-width: none; }
+    .services li:last-child { border: 0; }
+    .meter-row { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) 3rem; align-items: center; gap: calc(var(--space) * .75); }
+    .meter-row label { margin: 0; font-weight: 500; }
+    .meter-row meter { margin: 0; max-inline-size: none; }
+    .meter-row output { text-align: end; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="wide">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header>
+    <a class="brand" href="../index.html">plainkit <span class="muted">/ ops</span></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="dashboard.html" aria-current="page">Overview</a></li>
+        <li><a href="#deploys">Deploys</a></li>
+        <li><a href="form.html">Settings</a></li>
+        <li><a href="docs.html">Docs</a></li>
+      </ul>
+    </nav>
+    <div class="theme-controls">
+      <label>Theme
+        <select data-pick="theme">
+          <option value="">Auto</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <hgroup>
+      <h1>Production overview</h1>
+      <p>Wednesday 16 December 2026 · updated <time datetime="2026-12-16T15:00:00Z">15:00 UTC</time></p>
+    </hgroup>
+
+    <aside class="callout" data-tone="warn" aria-labelledby="incident-title">
+      <strong id="incident-title">Billing deploy failed at 13:31</strong>
+      <p>Version 1.9.2 failed its health check and was rolled back to 1.9.1. Webhooks are being retried, and some are running up to 4 minutes late. <a href="#deploys">See deploy d-4819</a>.</p>
+    </aside>
+
+    <h2 class="visually-hidden">Key numbers</h2>
+    <dl class="stats">
+      <div><dt>Requests, last 24h</dt><dd>1.84M</dd><dd>up 6% on last Wednesday</dd></div>
+      <div><dt>Error rate</dt><dd>0.21%</dd><dd>target below 0.5%</dd></div>
+      <div><dt>p95 latency</dt><dd>182 ms</dd><dd>down 12 ms this week</dd></div>
+      <div><dt>Deploys today</dt><dd>7</dd><dd>1 failed · 1 running</dd></div>
+    </dl>
+
+    <div class="split">
+      <section class="card" aria-labelledby="chart-title">
+        <h2 id="chart-title">Deploys per day</h2>
+        <p class="small muted">3–16 December, all services. Gridlines every 3 deploys. Hover a bar for its value.</p>
+        <figure>
+          <ol class="bars" style="--max: 12" aria-label="Deploys per day, 3 to 16 December">
+            <li style="--v: 6"><span>3</span><b>6 deploys</b></li>
+            <li style="--v: 5"><span>4</span><b>5 deploys</b></li>
+            <li style="--v: 1"><span>5</span><b>1 deploy</b></li>
+            <li style="--v: 0"><span>6</span><b>0 deploys</b></li>
+            <li style="--v: 8"><span>7</span><b>8 deploys</b></li>
+            <li style="--v: 7"><span>8</span><b>7 deploys</b></li>
+            <li style="--v: 9"><span>9</span><b>9 deploys</b></li>
+            <li style="--v: 6"><span>10</span><b>6 deploys</b></li>
+            <li style="--v: 4"><span>11</span><b>4 deploys</b></li>
+            <li style="--v: 2"><span>12</span><b>2 deploys</b></li>
+            <li style="--v: 1"><span>13</span><b>1 deploy</b></li>
+            <li style="--v: 10" data-label><span>14</span><b>10 deploys</b></li>
+            <li style="--v: 8"><span>15</span><b>8 deploys</b></li>
+            <li style="--v: 7"><span>16</span><b>7 deploys</b></li>
+          </ol>
+          <figcaption>Busiest day: Monday 14 December, 10 deploys. Weekends stay quiet.</figcaption>
+        </figure>
+        <details>
+          <summary>Show as a table</summary>
+          <div class="scroll" role="region" aria-label="Deploys per day table" tabindex="0">
+            <table>
+              <thead><tr><th scope="col">Day</th><th scope="col" data-num>Deploys</th></tr></thead>
+              <tbody>
+                <tr><td>Thu 3 Dec</td><td data-num>6</td></tr>
+                <tr><td>Fri 4 Dec</td><td data-num>5</td></tr>
+                <tr><td>Sat 5 Dec</td><td data-num>1</td></tr>
+                <tr><td>Sun 6 Dec</td><td data-num>0</td></tr>
+                <tr><td>Mon 7 Dec</td><td data-num>8</td></tr>
+                <tr><td>Tue 8 Dec</td><td data-num>7</td></tr>
+                <tr><td>Wed 9 Dec</td><td data-num>9</td></tr>
+                <tr><td>Thu 10 Dec</td><td data-num>6</td></tr>
+                <tr><td>Fri 11 Dec</td><td data-num>4</td></tr>
+                <tr><td>Sat 12 Dec</td><td data-num>2</td></tr>
+                <tr><td>Sun 13 Dec</td><td data-num>1</td></tr>
+                <tr><td>Mon 14 Dec</td><td data-num>10</td></tr>
+                <tr><td>Tue 15 Dec</td><td data-num>8</td></tr>
+                <tr><td>Wed 16 Dec</td><td data-num>7</td></tr>
+              </tbody>
+              <tfoot><tr><th scope="row">Total</th><td data-num>74</td></tr></tfoot>
+            </table>
+          </div>
+        </details>
+      </section>
+
+      <div>
+        <section class="card" aria-labelledby="services-title" style="margin-block-end: var(--space)">
+          <h2 id="services-title">Services</h2>
+          <ul class="services">
+            <li><span>api</span><span class="badge" data-tone="ok">Healthy</span></li>
+            <li><span>web</span><span class="badge" data-tone="ok">Healthy</span></li>
+            <li><span>billing</span><span class="badge" data-tone="warn">Degraded</span></li>
+            <li><span>worker</span><span class="badge" data-tone="ok">Healthy</span></li>
+            <li><span>search</span><span class="badge" data-tone="ok">Healthy</span></li>
+          </ul>
+        </section>
+        <section class="card" aria-labelledby="capacity-title">
+          <h2 id="capacity-title">Capacity</h2>
+          <div class="meter-row"><label for="m-cpu">CPU</label><meter id="m-cpu" min="0" max="100" low="70" high="85" optimum="20" value="62">62%</meter><output for="m-cpu">62%</output></div>
+          <div class="meter-row"><label for="m-mem">Memory</label><meter id="m-mem" min="0" max="100" low="70" high="85" optimum="20" value="71">71%</meter><output for="m-mem">71%</output></div>
+          <div class="meter-row"><label for="m-disk">Disk</label><meter id="m-disk" min="0" max="100" low="70" high="85" optimum="20" value="88">88%</meter><output for="m-disk">88%</output></div>
+          <p class="small muted" style="margin-block: calc(var(--space) * .5) 0">Disk on the database host passes 85% at the current rate on 2 January.</p>
+        </section>
+      </div>
+    </div>
+
+    <section aria-labelledby="deploys">
+      <h2 id="deploys">Recent deploys</h2>
+      <search class="row">
+        <label for="deploy-search" class="visually-hidden">Search deploys</label>
+        <input id="deploy-search" type="search" placeholder="Search service, version, author…" data-filter="#deploy-table">
+        <label for="deploy-status" class="visually-hidden">Status</label>
+        <select id="deploy-status" data-filter="#deploy-table" data-column="status" style="flex: 0 1 12rem">
+          <option value="">All statuses</option>
+          <option value="success">Success</option>
+          <option value="running">Running</option>
+          <option value="failed">Failed</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+      </search>
+      <div class="scroll" role="region" aria-labelledby="deploy-caption" tabindex="0">
+        <table id="deploy-table" data-src="deploys.json" data-sortable>
+          <caption id="deploy-caption">Last 12 deploys, newest first</caption>
+          <thead>
+            <tr>
+              <th scope="col" data-key="id" data-format="code">ID</th>
+              <th scope="col" data-key="service">Service</th>
+              <th scope="col" data-key="version">Version</th>
+              <th scope="col" data-key="env">Environment</th>
+              <th scope="col" data-key="author">By</th>
+              <th scope="col" data-key="status" data-format="badge">Status</th>
+              <th scope="col" data-key="duration" data-format="duration" data-num>Took</th>
+              <th scope="col" data-key="finished" data-format="date">Finished</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="8">Loading deploys… (this table needs kit.js and an http server)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Example data. Built with <a href="../index.html">plainkit</a>: one stylesheet, no build.</p>
+  </footer>
+</body>
+</html>

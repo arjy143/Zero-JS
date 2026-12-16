@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Account settings · plainkit example</title>
+  <meta name="description" content="Example account settings form built with plainkit: fieldsets, hints, accessible inline errors, an error summary and a confirm dialog.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="../kit/base.css">
+  <script src="../kit/kit.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header>
+    <a class="brand" href="../index.html">plainkit</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="dashboard.html">Overview</a></li>
+        <li><a href="form.html" aria-current="page">Settings</a></li>
+        <li><a href="docs.html">Docs</a></li>
+      </ul>
+    </nav>
+    <div class="theme-controls">
+      <label>Theme
+        <select data-pick="theme">
+          <option value="">Auto</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <hgroup>
+      <h1>Account settings</h1>
+      <p>Changes apply when you save. Fields marked <span aria-hidden="true" style="color: var(--bad)">*</span><span class="visually-hidden">with an asterisk</span> are required.</p>
+    </hgroup>
+
+    <form action="#saved" method="get" data-validate data-done="#saved">
+      <div data-error-summary class="callout" data-tone="bad" hidden></div>
+
+      <fieldset>
+        <legend>Profile</legend>
+
+        <label for="name">Display name</label>
+        <input id="name" name="name" required autocomplete="name" value="Sam Rivera" data-error="Enter the name people will see.">
+
+        <label for="username">Username</label>
+        <input id="username" name="username" required pattern="[a-z0-9\-]{3,20}" autocomplete="username" spellcheck="false" value="sam" aria-describedby="username-hint" data-error="Use 3 to 20 lowercase letters, numbers or hyphens.">
+        <small id="username-hint">3–20 characters: lowercase letters, numbers and hyphens. Shown in your profile address.</small>
+
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" required autocomplete="email" value="sam@example.com" aria-describedby="email-hint" data-error="Enter an email address like name@example.com.">
+        <small id="email-hint">Used for sign-in and alerts. Never shown publicly.</small>
+
+        <label for="bio">Short bio</label>
+        <textarea id="bio" name="bio" maxlength="160" rows="3" aria-describedby="bio-hint">Building small, fast websites.</textarea>
+        <small id="bio-hint">Up to 160 characters.</small>
+
+        <label for="site">Website</label>
+        <input id="site" name="site" type="url" autocomplete="url" placeholder="https://" data-error="Enter a full address starting with https://">
+
+        <label for="avatar">Profile picture</label>
+        <input id="avatar" name="avatar" type="file" accept="image/png, image/jpeg, image/webp" aria-describedby="avatar-hint">
+        <small id="avatar-hint">PNG, JPEG or WebP. Square images look best.</small>
+      </fieldset>
+
+      <fieldset>
+        <legend>Preferences</legend>
+
+        <label for="lang">Language</label>
+        <select id="lang" name="lang" autocomplete="language">
+          <option value="en-GB" selected>English (UK)</option>
+          <option value="en-US">English (US)</option>
+          <option value="fr">Français</option>
+          <option value="de">Deutsch</option>
+          <option value="es">Español</option>
+        </select>
+
+        <label for="tz">Time zone</label>
+        <select id="tz" name="tz">
+          <optgroup label="Europe">
+            <option value="Europe/London" selected>London (GMT)</option>
+            <option value="Europe/Paris">Paris (CET)</option>
+          </optgroup>
+          <optgroup label="Americas">
+            <option value="America/New_York">New York (ET)</option>
+            <option value="America/Los_Angeles">Los Angeles (PT)</option>
+          </optgroup>
+          <optgroup label="Asia">
+            <option value="Asia/Kolkata">Kolkata (IST)</option>
+            <option value="Asia/Tokyo">Tokyo (JST)</option>
+          </optgroup>
+        </select>
+
+        <fieldset>
+          <legend>Week starts on <span aria-hidden="true" style="color: var(--bad)">*</span></legend>
+          <label><input type="radio" name="week" value="mon" required data-error="Choose the first day of your week."> Monday</label>
+          <label><input type="radio" name="week" value="sun"> Sunday</label>
+        </fieldset>
+
+        <fieldset data-needs-js>
+          <legend>Appearance</legend>
+          <label><input type="radio" name="appearance" value="" data-pick="theme"> Match my device</label>
+          <label><input type="radio" name="appearance" value="light" data-pick="theme"> Light</label>
+          <label><input type="radio" name="appearance" value="dark" data-pick="theme"> Dark</label>
+          <small class="hint">Applies straight away and is remembered on this device.</small>
+        </fieldset>
+      </fieldset>
+
+      <fieldset>
+        <legend>Notifications</legend>
+        <label><input type="checkbox" name="notify-fail" checked> Email me when a deploy fails</label>
+        <label><input type="checkbox" name="notify-weekly" checked> Weekly summary</label>
+        <label><input type="checkbox" name="notify-news"> Product news (a few times a year)</label>
+
+        <label for="quiet">Quiet hours</label>
+        <select id="quiet" name="quiet">
+          <option value="none">None</option>
+          <option value="night" selected>22:00 to 07:00</option>
+          <option value="weekend">Weekends</option>
+        </select>
+      </fieldset>
+
+      <fieldset>
+        <legend>Security</legend>
+        <label><input type="checkbox" name="2fa" checked> Require a code from an authenticator app when signing in</label>
+        <p class="hint">Signed in on 2 devices. Last sign-in: <time datetime="2026-12-16T08:12">today at 08:12</time> from Firefox on Linux.</p>
+      </fieldset>
+
+      <div class="row">
+        <button>Save changes</button>
+        <button type="reset" class="secondary">Undo changes</button>
+      </div>
+      <p id="saved" class="callout" data-tone="ok" role="status" hidden><strong>Settings saved.</strong> This is a demo, so nothing was sent.</p>
+    </form>
+
+    <h2 id="danger">Delete account</h2>
+    <aside class="callout" data-tone="bad" aria-labelledby="danger">
+      <p>This permanently deletes your profile, deploy history and API keys. It can't be undone.</p>
+      <button type="button" class="danger" data-open="#delete-dialog" data-needs-js>Delete account…</button>
+      <noscript><p>To delete your account, email support.</p></noscript>
+    </aside>
+
+    <dialog id="delete-dialog" aria-labelledby="delete-title">
+      <h2 id="delete-title">Delete your account?</h2>
+      <p>Everything goes: profile, history and keys. Type <strong>DELETE</strong> to confirm.</p>
+      <form method="dialog">
+        <label for="confirm-delete">Type DELETE</label>
+        <input id="confirm-delete" name="confirm" required pattern="DELETE" autocomplete="off" spellcheck="false">
+        <div class="row">
+          <button value="delete" class="danger">Delete account</button>
+          <button value="cancel" class="secondary" formnovalidate>Cancel</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+
+  <footer>
+    <p>Example form. Nothing here is sent anywhere.</p>
+  </footer>
+</body>
+</html>

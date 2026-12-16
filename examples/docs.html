@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guide · plainkit</title>
+  <meta name="description" content="How to use plainkit: page structure, tokens, palettes, components, forms, tables, kit.js behaviours, includes and accessibility.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="../kit/base.css">
+  <link rel="stylesheet" href="../kit/themes.css">
+  <script src="../kit/kit.js"></script>
+  <style>
+    .demo { margin-block-end: var(--space); padding: var(--space) calc(var(--space) * 1.25); border: 1px dashed var(--border-strong); border-radius: var(--radius); }
+    .demo > :last-child { margin-block-end: 0; }
+    .demo + pre { margin-block-start: calc(var(--space) * -0.5); }
+    .swatch { display: inline-block; inline-size: 1.1em; block-size: 1.1em; vertical-align: -0.2em; margin-inline-end: 0.4em; border: 1px solid var(--border-strong); border-radius: 3px; }
+  </style>
+</head>
+<body class="docs">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header>
+    <a class="brand" href="../index.html">plainkit</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="docs.html" aria-current="page">Docs</a></li>
+        <li><a href="../index.html#examples">Examples</a></li>
+        <li><a href="../template.html">Template</a></li>
+      </ul>
+    </nav>
+    <div class="theme-controls">
+      <label>Theme
+        <select data-pick="theme">
+          <option value="">Auto</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
+      <label>Palette
+        <select data-pick="palette">
+          <option value="">Paper</option>
+          <option value="sepia">Sepia</option>
+          <option value="forest">Forest</option>
+          <option value="grape">Grape</option>
+          <option value="contrast">Contrast</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <nav aria-label="Documentation" data-current>
+      <p id="side-docs">Docs</p>
+      <ul aria-labelledby="side-docs">
+        <li><a href="docs.html">Guide</a></li>
+        <li><a href="../README.md">README</a></li>
+        <li><a href="../template.html">Starter template</a></li>
+      </ul>
+      <p id="side-examples">Examples</p>
+      <ul aria-labelledby="side-examples">
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="form.html">Settings form</a></li>
+        <li><a href="article.html">Article</a></li>
+        <li><a href="elements.html">Every element</a></li>
+      </ul>
+      <p id="side-source">Source</p>
+      <ul aria-labelledby="side-source">
+        <li><a href="../kit/base.css">base.css</a></li>
+        <li><a href="../kit/themes.css">themes.css</a></li>
+        <li><a href="../kit/kit.js">kit.js</a></li>
+        <li><a href="../tools/include.py">include.py</a></li>
+      </ul>
+    </nav>
+
+    <article>
+      <hgroup>
+        <h1>The plainkit guide</h1>
+        <p>Everything the kit does, written in the kit. Read the source of this page as a worked example of the docs layout.</p>
+      </hgroup>
+
+      <h2 id="start">Getting started</h2>
+      <ol>
+        <li>Copy the <code>kit/</code> folder into your site.</li>
+        <li>Copy <a href="../template.html"><code>template.html</code></a>, rename it and write HTML in <code>&lt;main&gt;</code>.</li>
+        <li>Open it in a browser. No install, no build, no server needed, unless you use <a href="#data-tables">JSON tables</a>.</li>
+      </ol>
+      <p>The only required line is the stylesheet. The other two are optional:</p>
+      <pre data-copy="head tags"><code>&lt;link rel="stylesheet" href="kit/base.css"&gt;
+&lt;link rel="stylesheet" href="kit/themes.css"&gt;  &lt;!-- optional: extra palettes --&gt;
+&lt;script src="kit/kit.js"&gt;&lt;/script&gt;            &lt;!-- optional: in &lt;head&gt;, no defer --&gt;</code></pre>
+      <aside class="callout">
+        <strong>Why no <code>defer</code>?</strong>
+        <p>kit.js reads the saved scheme and palette and sets them on <code>&lt;html&gt;</code> before the page paints, so a dark-mode reader never sees a white flash. It is small and does everything else after the DOM is ready.</p>
+      </aside>
+
+      <h2 id="structure">Page structure</h2>
+      <p>The body is a flex column. Its direct <code>header</code>, <code>main</code> and <code>footer</code> run full width, and their content is centred with padding, so you never need a wrapper <code>div</code>. The footer is pushed to the bottom on short pages.</p>
+      <pre data-copy="page skeleton"><code>&lt;body&gt;
+  &lt;a class="skip" href="#main"&gt;Skip to content&lt;/a&gt;
+  &lt;header&gt;
+    &lt;a class="brand" href="/"&gt;Site&lt;/a&gt;
+    &lt;nav aria-label="Main"&gt;&lt;ul&gt;…&lt;/ul&gt;&lt;/nav&gt;
+    &lt;div class="theme-controls"&gt;…&lt;/div&gt;
+  &lt;/header&gt;
+  &lt;main id="main" tabindex="-1"&gt;…&lt;/main&gt;
+  &lt;footer&gt;…&lt;/footer&gt;
+&lt;/body&gt;</code></pre>
+
+      <h3 id="navigation">Header and navigation</h3>
+      <p>The header is a row: <code>.brand</code> on the left, then <code>nav</code>, then <code>.theme-controls</code>. It wraps on small screens. Any list inside a <code>nav</code> becomes a row of links at least 44px tall. Mark the current page with <code>aria-current="page"</code> to give it a thick accent underline. Screen readers announce it as "current page" too.</p>
+      <p>The <code>.theme-controls</code> box only appears when kit.js is loaded, because the pickers in it need JavaScript to work.</p>
+
+      <h3 id="widths">Page widths</h3>
+      <p>Put one class on <code>&lt;body&gt;</code> to change the content width. Text stays readable anyway: paragraphs and list items stop at <code>--measure</code> (70 characters).</p>
+      <div class="scroll" role="region" aria-labelledby="widths-cap" tabindex="0">
+        <table>
+          <caption id="widths-cap">Body classes</caption>
+          <thead><tr><th scope="col">Class</th><th scope="col" data-num>Width</th><th scope="col">Use it for</th></tr></thead>
+          <tbody>
+            <tr><td><em>none</em></td><td data-num>46rem</td><td>Most pages</td></tr>
+            <tr><td><code>.narrow</code></td><td data-num>38rem</td><td>Articles and long reading</td></tr>
+            <tr><td><code>.wide</code></td><td data-num>80rem</td><td>Dashboards, home pages, grids</td></tr>
+            <tr><td><code>.docs</code></td><td data-num>78rem</td><td>Three-column documentation, like this page</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="docs-layout">Docs layout</h3>
+      <p>With <code>&lt;body class="docs"&gt;</code>, <code>main</code> becomes a grid of sidebar nav, article and table of contents. Both side columns are sticky. Below 70rem the table of contents hides. Below 48rem everything stacks, with the sidebar links becoming a wrapping row above the article.</p>
+      <pre data-copy="docs layout"><code>&lt;body class="docs"&gt;
+  …
+  &lt;main id="main" tabindex="-1"&gt;
+    &lt;nav aria-label="Documentation"&gt;&lt;ul&gt;…&lt;/ul&gt;&lt;/nav&gt;
+    &lt;article&gt;…&lt;/article&gt;
+    &lt;nav data-toc aria-labelledby="toc-label"&gt;&lt;p id="toc-label"&gt;On this page&lt;/p&gt;&lt;/nav&gt;
+  &lt;/main&gt;</code></pre>
+      <p>Leave the <code>nav[data-toc]</code> empty and kit.js fills it with the article's <code>h2</code> and <code>h3</code> headings, adds ids where they are missing, and marks the section you are reading with <code>aria-current="location"</code>. Without kit.js, write the list yourself.</p>
+
+      <h2 id="tokens">Tokens</h2>
+      <p>Everything is driven by custom properties on <code>:root</code>. Every colour is written as <code>light-dark(LIGHT, DARK)</code>, so one declaration covers both schemes.</p>
+      <div class="scroll" role="region" aria-labelledby="colour-cap" tabindex="0">
+        <table>
+          <caption id="colour-cap">Colour tokens (Paper palette)</caption>
+          <thead><tr><th scope="col">Token</th><th scope="col">Light</th><th scope="col">Dark</th><th scope="col">Used for</th></tr></thead>
+          <tbody>
+            <tr><td><code>--bg</code></td><td><span class="swatch" style="background:#fbfbfa"></span>#fbfbfa</td><td><span class="swatch" style="background:#15171a"></span>#15171a</td><td>Page background</td></tr>
+            <tr><td><code>--fg</code></td><td><span class="swatch" style="background:#1d2125"></span>#1d2125</td><td><span class="swatch" style="background:#e6e8eb"></span>#e6e8eb</td><td>Body text</td></tr>
+            <tr><td><code>--muted</code></td><td><span class="swatch" style="background:#585f69"></span>#585f69</td><td><span class="swatch" style="background:#a3aab3"></span>#a3aab3</td><td>Secondary text, captions, hints</td></tr>
+            <tr><td><code>--surface</code></td><td><span class="swatch" style="background:#f1f2ef"></span>#f1f2ef</td><td><span class="swatch" style="background:#1e2125"></span>#1e2125</td><td>Cards, footer, code blocks</td></tr>
+            <tr><td><code>--surface-2</code></td><td><span class="swatch" style="background:#e7e8e4"></span>#e7e8e4</td><td><span class="swatch" style="background:#282c31"></span>#282c31</td><td>Inline code, hover, badges</td></tr>
+            <tr><td><code>--border</code></td><td><span class="swatch" style="background:#dcded9"></span>#dcded9</td><td><span class="swatch" style="background:#30343a"></span>#30343a</td><td>Dividers (decorative)</td></tr>
+            <tr><td><code>--border-strong</code></td><td><span class="swatch" style="background:#80878f"></span>#80878f</td><td><span class="swatch" style="background:#737b85"></span>#737b85</td><td>Form control edges (3:1)</td></tr>
+            <tr><td><code>--accent</code></td><td><span class="swatch" style="background:#1f5fd1"></span>#1f5fd1</td><td><span class="swatch" style="background:#7eaaff"></span>#7eaaff</td><td>Links, buttons, current page</td></tr>
+            <tr><td><code>--on-accent</code></td><td><span class="swatch" style="background:#fff"></span>#fff</td><td><span class="swatch" style="background:#0b1220"></span>#0b1220</td><td>Text on accent</td></tr>
+            <tr><td><code>--focus</code></td><td><span class="swatch" style="background:#1f5fd1"></span>#1f5fd1</td><td><span class="swatch" style="background:#9ec0ff"></span>#9ec0ff</td><td>Focus ring</td></tr>
+            <tr><td><code>--ok</code></td><td><span class="swatch" style="background:#17753a"></span>#17753a</td><td><span class="swatch" style="background:#63c985"></span>#63c985</td><td>Success</td></tr>
+            <tr><td><code>--warn</code></td><td><span class="swatch" style="background:#8a5a00"></span>#8a5a00</td><td><span class="swatch" style="background:#e2b54a"></span>#e2b54a</td><td>Warning</td></tr>
+            <tr><td><code>--bad</code></td><td><span class="swatch" style="background:#c02626"></span>#c02626</td><td><span class="swatch" style="background:#ff8a80"></span>#ff8a80</td><td>Error, danger</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="scroll" role="region" aria-labelledby="type-cap" tabindex="0">
+        <table>
+          <caption id="type-cap">Type, space and shape tokens</caption>
+          <thead><tr><th scope="col">Token</th><th scope="col">Default</th><th scope="col">Notes</th></tr></thead>
+          <tbody>
+            <tr><td><code>--font</code>, <code>--font-heading</code>, <code>--mono</code></td><td>System stacks</td><td>No web fonts are downloaded</td></tr>
+            <tr><td><code>--text</code> / <code>--leading</code></td><td>1rem / 1.6</td><td>Respects the reader's browser font size</td></tr>
+            <tr><td><code>--h1</code>, <code>--h2</code></td><td><code>clamp()</code></td><td>Fluid between phone and desktop</td></tr>
+            <tr><td><code>--small</code></td><td>.875rem</td><td>Captions, hints, footer</td></tr>
+            <tr><td><code>--space</code></td><td>1rem</td><td>The one spacing unit. Everything is a multiple of it</td></tr>
+            <tr><td><code>--gutter</code></td><td><code>clamp(1rem, 4vw, 2rem)</code></td><td>Minimum side padding</td></tr>
+            <tr><td><code>--page</code> / <code>--measure</code></td><td>46rem / 70ch</td><td>Content width / line length</td></tr>
+            <tr><td><code>--radius</code>, <code>--shadow</code></td><td>6px, soft</td><td></td></tr>
+            <tr><td><code>--control</code></td><td>2.75rem</td><td>44px minimum height for buttons, inputs, nav links</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>To make the kit yours, override tokens in your own stylesheet, loaded after <code>base.css</code>:</p>
+      <pre data-copy="token overrides"><code>:root {
+  --accent: light-dark(#a3360f, #ffa07a);
+  --focus:  light-dark(#a3360f, #ffb391);
+  --font-heading: Georgia, serif;
+  --radius: 0;
+}</code></pre>
+
+      <h2 id="themes">Schemes, palettes and density</h2>
+      <p>Three attributes control the look. Put them on <code>&lt;html&gt;</code> for the whole site, or on any element to restyle just that part.</p>
+      <dl>
+        <dt><code>data-theme="light"</code> or <code>"dark"</code></dt>
+        <dd>Forces a scheme. With no attribute the page follows the operating system.</dd>
+        <dt><code>data-palette="paper|sepia|forest|grape|contrast"</code></dt>
+        <dd>Swaps the colour set and fonts. Paper is built in; the rest are in <code>themes.css</code>. The element repaints its own background, text colour and font.</dd>
+        <dt><code>data-density="compact"</code></dt>
+        <dd>15px text, tighter spacing and 36px controls. Good for dashboards.</dd>
+      </dl>
+      <div class="demo grid" style="--min: 14rem">
+        <div class="card" data-palette="sepia" data-theme="light"><strong>Sepia, light</strong><p>Text with <a href="#themes">a link</a>.</p><span class="badge" data-tone="ok">Healthy</span></div>
+        <div class="card" data-palette="grape" data-theme="dark"><strong>Grape, dark</strong><p>Text with <a href="#themes">a link</a>.</p><span class="badge" data-tone="warn">Slow</span></div>
+        <div class="card" data-palette="forest" data-density="compact"><strong>Forest, compact</strong><p>Text with <a href="#themes">a link</a>.</p><span class="badge" data-tone="bad">Down</span></div>
+      </div>
+      <pre><code>&lt;div class="card" data-palette="grape" data-theme="dark"&gt;…&lt;/div&gt;</code></pre>
+      <h3 id="pickers">Letting readers choose</h3>
+      <p>Give any <code>select</code>, radio button or button a <code>data-pick</code> attribute naming the setting. kit.js applies the choice, saves it in <code>localStorage</code> and keeps every picker on the page in sync, across tabs too. An empty value means "the page's default".</p>
+      <pre data-copy="scheme picker"><code>&lt;div class="theme-controls"&gt;
+  &lt;label&gt;Theme
+    &lt;select data-pick="theme"&gt;
+      &lt;option value=""&gt;Auto&lt;/option&gt;
+      &lt;option value="light"&gt;Light&lt;/option&gt;
+      &lt;option value="dark"&gt;Dark&lt;/option&gt;
+    &lt;/select&gt;
+  &lt;/label&gt;
+&lt;/div&gt;
+
+&lt;button type="button" data-pick="palette" value="sepia"&gt;Use Sepia&lt;/button&gt;</code></pre>
+
+      <h2 id="components">Components</h2>
+      <p>A short list of classes for things HTML has no element for. All are optional.</p>
+
+      <h3 id="buttons">Buttons</h3>
+      <div class="demo row">
+        <button type="button">Primary</button>
+        <button type="button" class="secondary">Secondary</button>
+        <button type="button" class="danger">Delete</button>
+        <a class="button secondary" href="#buttons">Link as button</a>
+        <button type="button" disabled>Disabled</button>
+      </div>
+      <pre><code>&lt;button&gt;Primary&lt;/button&gt;
+&lt;button class="secondary"&gt;Secondary&lt;/button&gt;
+&lt;button class="danger"&gt;Delete&lt;/button&gt;
+&lt;a class="button secondary" href="…"&gt;Link as button&lt;/a&gt;</code></pre>
+      <p>Links styled as buttons stay underlined on purpose: the underline tells readers it navigates instead of acting.</p>
+
+      <h3 id="cards">Grid and cards</h3>
+      <div class="demo">
+        <ul class="grid" style="--min: 12rem">
+          <li class="card"><h4><a href="#cards">Linked card</a></h4><p>The whole card is clickable because its heading holds a single link.</p></li>
+          <li class="card"><h4>Plain card</h4><p>Any element can be a card.</p></li>
+        </ul>
+      </div>
+      <pre><code>&lt;ul class="grid" style="--min: 12rem"&gt;
+  &lt;li class="card"&gt;&lt;h3&gt;&lt;a href="…"&gt;Linked card&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;…&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;</code></pre>
+
+      <h3 id="stats">Stat tiles</h3>
+      <div class="demo">
+        <dl class="stats">
+          <div><dt>Uptime</dt><dd>99.98%</dd><dd>last 30 days</dd></div>
+          <div><dt>p95 latency</dt><dd>182 ms</dd><dd>down 12 ms</dd></div>
+        </dl>
+      </div>
+      <pre><code>&lt;dl class="stats"&gt;
+  &lt;div&gt;&lt;dt&gt;Uptime&lt;/dt&gt;&lt;dd&gt;99.98%&lt;/dd&gt;&lt;dd&gt;last 30 days&lt;/dd&gt;&lt;/div&gt;
+&lt;/dl&gt;</code></pre>
+
+      <h3 id="badges">Badges and callouts</h3>
+      <div class="demo">
+        <p class="row"><span class="badge" data-tone="ok">Passing</span><span class="badge" data-tone="warn">Degraded</span><span class="badge" data-tone="bad">Failing</span><span class="badge">Neutral</span></p>
+        <aside class="callout" data-tone="warn"><strong>Heads up</strong><p>Callouts take the same tones: <code>ok</code>, <code>warn</code> and <code>bad</code>.</p></aside>
+      </div>
+      <pre><code>&lt;span class="badge" data-tone="ok"&gt;Passing&lt;/span&gt;
+&lt;aside class="callout" data-tone="warn"&gt;&lt;strong&gt;Heads up&lt;/strong&gt;&lt;p&gt;…&lt;/p&gt;&lt;/aside&gt;</code></pre>
+      <p>Each tone has its own marker shape (circle, triangle, diamond), so a status never depends on colour alone. Always write the word too.</p>
+
+      <h3 id="utilities">Everything else</h3>
+      <div class="scroll" role="region" aria-labelledby="util-cap" tabindex="0">
+        <table>
+          <caption id="util-cap">Other classes</caption>
+          <thead><tr><th scope="col">Class</th><th scope="col">Does</th></tr></thead>
+          <tbody>
+            <tr><td><code>.row</code></td><td>Wrapping flex row with a gap, for buttons and inline controls</td></tr>
+            <tr><td><code>.hero</code></td><td>Large opening heading and lead paragraph</td></tr>
+            <tr><td><code>.bars</code></td><td>Simple accessible bar chart (see the <a href="dashboard.html">dashboard</a>)</td></tr>
+            <tr><td><code>.scroll</code></td><td>Horizontal scroll box for wide tables. Add <code>role="region"</code>, a label and <code>tabindex="0"</code>.</td></tr>
+            <tr><td><code>.hint</code>, <code>.error</code></td><td>Form help and error text</td></tr>
+            <tr><td><code>.muted</code>, <code>.small</code>, <code>.mono</code>, <code>.center</code>, <code>.full</code></td><td>Text helpers. <code>.full</code> lifts the 70ch line limit</td></tr>
+            <tr><td><code>.visually-hidden</code></td><td>Hidden on screen, still read by screen readers</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="forms">Forms</h2>
+      <p>Write labelled controls; the kit does the rest. A <code>label</code> placed before a <code>required</code> control gets a red asterisk automatically (the control itself tells screen readers it is required). A checkbox or radio inside its label becomes a 44px-tall row.</p>
+      <form class="demo" data-validate action="#forms" data-done="#demo-done">
+        <div data-error-summary class="callout" data-tone="bad" hidden></div>
+        <label for="demo-email">Email</label>
+        <input id="demo-email" type="email" required autocomplete="email" aria-describedby="demo-email-hint">
+        <small id="demo-email-hint">We'll only use this for sign-in.</small>
+        <label><input type="checkbox" name="news"> Send me the monthly newsletter</label>
+        <div class="row"><button>Save</button><button type="reset" class="secondary">Reset</button></div>
+        <p id="demo-done" class="callout" data-tone="ok" role="status" hidden>Saved. (This demo doesn't send anything.)</p>
+      </form>
+      <pre data-copy="form markup"><code>&lt;form data-validate&gt;
+  &lt;div data-error-summary class="callout" data-tone="bad" hidden&gt;&lt;/div&gt;
+  &lt;label for="email"&gt;Email&lt;/label&gt;
+  &lt;input id="email" type="email" required aria-describedby="email-hint"&gt;
+  &lt;small id="email-hint"&gt;We'll only use this for sign-in.&lt;/small&gt;
+  &lt;label&gt;&lt;input type="checkbox" name="news"&gt; Send me the newsletter&lt;/label&gt;
+  &lt;button&gt;Save&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+      <p>With <code>data-validate</code>, kit.js replaces the browser's error bubbles. Invalid fields get <code>aria-invalid="true"</code> and an error message below them, linked with <code>aria-describedby</code>. A <code>[data-error-summary]</code> box lists every problem as a link to its field and takes focus. Errors update as you type once you've tried to submit. Use <code>data-error="…"</code> on a field for a custom message. For static demos, <code>data-done="#id"</code> shows a success message instead of submitting.</p>
+
+      <h2 id="tables">Tables</h2>
+      <p>Tables are full width, with tabular numbers and a strong header rule. Add <code>data-num</code> to number cells (and their header) to right-align them. Wrap wide tables in <code>.scroll</code>.</p>
+      <h3 id="sorting">Sorting and filtering</h3>
+      <div class="demo">
+        <div class="row">
+          <label for="lang-filter" class="visually-hidden">Filter languages</label>
+          <input id="lang-filter" type="search" placeholder="Filter languages…" data-filter="#langs">
+        </div>
+        <table id="langs" data-sortable>
+          <caption>Languages by first release</caption>
+          <thead><tr><th scope="col">Language</th><th scope="col" data-num>Year</th><th scope="col">Typing</th></tr></thead>
+          <tbody>
+            <tr><td>C</td><td data-num>1972</td><td>Static</td></tr>
+            <tr><td>Python</td><td data-num>1991</td><td>Dynamic</td></tr>
+            <tr><td>JavaScript</td><td data-num>1995</td><td>Dynamic</td></tr>
+            <tr><td>Rust</td><td data-num>2015</td><td>Static</td></tr>
+            <tr><td>Go</td><td data-num>2009</td><td>Static</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <pre><code>&lt;input type="search" data-filter="#langs" aria-label="Filter languages"&gt;
+&lt;table id="langs" data-sortable&gt;…&lt;/table&gt;</code></pre>
+      <p>Sort buttons set <code>aria-sort</code> on the header. Results are announced politely ("Sorted by Year, ascending", "2 of 5 rows shown"). Numbers, dates and text each sort correctly. Add <code>data-nosort</code> to a header to leave it alone. A <code>select</code> filter with <code>data-column="status"</code> matches one column exactly.</p>
+
+      <h3 id="data-tables">Tables from JSON</h3>
+      <p>Point a table at a JSON array and describe the columns in its header. kit.js fetches the file and fills <code>tbody</code>. Sorting and filtering still work.</p>
+      <pre data-copy="JSON table"><code>&lt;table data-src="deploys.json" data-sortable&gt;
+  &lt;thead&gt;&lt;tr&gt;
+    &lt;th data-key="service"&gt;Service&lt;/th&gt;
+    &lt;th data-key="status" data-format="badge"&gt;Status&lt;/th&gt;
+    &lt;th data-key="duration" data-format="duration" data-num&gt;Took&lt;/th&gt;
+    &lt;th data-key="finished" data-format="date"&gt;Finished&lt;/th&gt;
+  &lt;/tr&gt;&lt;/thead&gt;
+&lt;/table&gt;</code></pre>
+      <p>Formats: <code>badge</code> (tones picked from words like <em>success</em>, <em>running</em>, <em>failed</em>), <code>date</code> (local, readable, in a <code>&lt;time&gt;</code>), <code>duration</code> (seconds to "1m 05s"), <code>number</code> and <code>code</code>. Browsers block <code>fetch</code> from <code>file://</code> pages, so serve the folder: <code>python3 -m http.server</code>.</p>
+
+      <h2 id="kitjs">kit.js reference</h2>
+      <p>Every behaviour is switched on by an attribute. Without kit.js the page still works: content shows, links go, forms submit with the browser's own validation.</p>
+      <div class="scroll" role="region" aria-labelledby="js-cap" tabindex="0">
+        <table>
+          <caption id="js-cap">Attributes kit.js understands</caption>
+          <thead><tr><th scope="col">Attribute</th><th scope="col">On</th><th scope="col">Does</th></tr></thead>
+          <tbody>
+            <tr><td><code>data-pick</code></td><td>select, radio, button</td><td>Sets and remembers <code>theme</code>, <code>palette</code> or <code>density</code></td></tr>
+            <tr><td><code>data-copy</code></td><td>pre</td><td>Adds a Copy button. The value names it ("Copy starter page")</td></tr>
+            <tr><td><code>data-copy-target</code></td><td>button</td><td>Copies the text or value of the element it points to</td></tr>
+            <tr><td><code>data-toc</code></td><td>nav</td><td>Builds a table of contents. Optional value: a selector for the content</td></tr>
+            <tr><td><code>data-current</code></td><td>nav</td><td>Marks the link to this page with <code>aria-current="page"</code>. Handy with shared includes</td></tr>
+            <tr><td><code>data-src</code></td><td>table</td><td>Loads rows from JSON</td></tr>
+            <tr><td><code>data-sortable</code></td><td>table</td><td>Sortable column headers</td></tr>
+            <tr><td><code>data-filter</code>, <code>data-column</code></td><td>input, select</td><td>Filters a table's rows or a list's items</td></tr>
+            <tr><td><code>data-open</code>, <code>data-close</code></td><td>button</td><td>Opens a <code>&lt;dialog&gt;</code> as a modal, or closes the one it's in</td></tr>
+            <tr><td><code>data-validate</code>, <code>data-error-summary</code>, <code>data-done</code></td><td>form</td><td>Accessible inline validation</td></tr>
+            <tr><td><code>data-needs-js</code></td><td>anything</td><td>Hidden unless kit.js is running (CSS only)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="includes">Includes</h2>
+      <p>For a site with more than a few pages, repeating the header gets old. <code>tools/include.py</code> is a 30-line Python script (standard library only) that copies <code>src/</code> to <code>out/</code> and swaps include comments for file contents:</p>
+      <pre><code>src/
+  _parts/header.html     ← partials: folders starting with _ are not copied
+  _parts/footer.html
+  index.html             ← &lt;!-- include header.html --&gt;
+  notes/first.html
+  kit/…</code></pre>
+      <pre data-copy="include command"><code>python3 tools/include.py src out</code></pre>
+      <p>Includes are looked up next to the page first, then in <code>src/_parts/</code>. They can nest, and loops are reported. Since a shared header can't know which page it is on, put <code>data-current</code> on its <code>nav</code> and let kit.js set <code>aria-current</code>. This is entirely optional: plain copy-paste works too.</p>
+
+      <h2 id="accessibility">Accessibility</h2>
+      <p>The kit aims for WCAG 2.2 AA out of the box. Specifically:</p>
+      <ul>
+        <li><strong>Contrast.</strong> In every palette and both schemes, text, muted text, links, status colours and badge text are at least 4.5:1 against the backgrounds they sit on. Control borders and focus rings are at least 3:1.</li>
+        <li><strong>Focus.</strong> A 3px ring in <code>--focus</code> on every focusable element. Nothing sticky covers focused content.</li>
+        <li><strong>Target size.</strong> 44px controls (36px compact), well above the 24px minimum.</li>
+        <li><strong>Colour is never alone.</strong> Links are underlined, badges carry a word and a shape, invalid fields get a message and a thicker border.</li>
+        <li><strong>Motion and modes.</strong> Smooth scrolling only without <code>prefers-reduced-motion</code>; forced-colours mode keeps borders and focus visible.</li>
+        <li><strong>Announcements.</strong> kit.js reports sorting, filtering and copy results through one polite live region.</li>
+      </ul>
+      <p>What the kit can't do for you: alt text, sensible heading order, descriptive link text, labels on every control, captions on video, and rechecking contrast if you change colours.</p>
+
+      <h2 id="support">Browser support</h2>
+      <p>The kit uses <code>light-dark()</code>, <code>color-mix()</code> and <code>:has()</code>, which every major browser has supported since 2024. In an older browser the colours fall back to the browser's own black on white, and the layout still works.</p>
+    </article>
+
+    <nav data-toc aria-labelledby="toc-label">
+      <p id="toc-label">On this page</p>
+    </nav>
+  </main>
+
+  <footer>
+    <p>plainkit guide · <a href="../index.html">Home</a> · <a href="../README.md">README</a></p>
+  </footer>
+</body>
+</html>
