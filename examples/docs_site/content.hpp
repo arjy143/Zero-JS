@@ -1,38 +1,27 @@
 // =============================================================================
-// docs_app — a fully working documentation website served by a C++ backend.
+// content.hpp — the documentation content and the fragments rendered for it.
 //
-// Everything you see is rendered from C++ using the ZeroJS component API: the
-// full page on first load, and small HTML fragments for each HTMX interaction.
-// No JavaScript is written by hand — HTMX (loaded by the library) wires the
-// front end to these endpoints.
+// Shared by two programs so there is a single source of truth:
+//   * docs_site.cpp        generates the static site (index + page fragments)
+//   * testing/server.cpp   answers the live /api/search and /api/feedback calls
 //
-// Backend functionality:
-//   GET  /                 full page (Introduction)
-//   GET  /page/<slug>      a doc page — full page on a normal request,
-//                          just the content fragment on an HTMX request
-//   GET  /search?q=...     live search results fragment (search-as-you-type)
-//   POST /feedback?...     record a 👍/👎 vote, return the updated widget
-//   GET  /health           plain-text health check
-//
-// Build:  g++ -std=c++17 -O2 examples/docs_app/docs_app.cpp -o examples/docs_app/docs_app
-// Run:    ./examples/docs_app/docs_app 8080   then open http://localhost:8080
+// Everything is produced with the ZeroJS component API — the same code renders
+// the static files and the dynamic responses.
 // =============================================================================
+#pragma once
 
 #include "../../zero_js.hpp"
 
-#include <iostream>
-#include <sstream>
 #include <string>
+#include <sstream>
 #include <vector>
 #include <map>
 #include <algorithm>
 #include <cctype>
 #include <cstdlib>
-#include <csignal>
+#include <utility>
 
-#include <unistd.h>
-#include <sys/socket.h>
-#include <netinet/in.h>
+namespace docs {
 
 using namespace zero_js;
 
@@ -48,35 +37,42 @@ struct Doc {
 };
 
 // Order here is the order shown in the sidebar.
-static const std::vector<Doc> kDocs = {
-    {"intro",      "Introduction",     "Getting Started", "What ZeroJS is and why it exists."},
-    {"install",    "Installation",     "Getting Started", "Add the header to your project and compile."},
-    {"quickstart", "Quick Start",      "Getting Started", "Render your first page in a few lines."},
-    {"components", "Components",        "Core Concepts",   "The building blocks: cards, grids, badges and more."},
-    {"layout",     "Layout System",    "Core Concepts",   "Compose pages with App, Grid, Row and Column."},
-    {"htmx",       "HTMX & Backend",   "Guides",          "Add live interactivity with a C++ server."},
-    {"theming",    "Theming",          "Guides",          "Dark, Light and Cream themes out of the box."},
-};
+inline const std::vector<Doc>& docs() {
+    static const std::vector<Doc> kDocs = {
+        {"intro",      "Introduction",   "Getting Started", "What ZeroJS is and why it exists."},
+        {"install",    "Installation",   "Getting Started", "Add the header to your project and compile."},
+        {"quickstart", "Quick Start",    "Getting Started", "Render your first page in a few lines."},
+        {"components", "Components",      "Core Concepts",   "The building blocks: cards, grids, badges and more."},
+        {"layout",     "Layout System",  "Core Concepts",   "Compose pages with App, Grid, Row and Column."},
+        {"htmx",       "HTMX & Backend", "Guides",          "Add live interactivity with a C++ server."},
+        {"theming",    "Theming",        "Guides",          "Dark, Light and Cream themes out of the box."},
+    };
+    return kDocs;
+}
 
-// In-memory feedback tallies: slug -> {helpful, not helpful}.
-static std::map<std::string, std::pair<int,int>> g_feedback;
-
-static const Doc* find_doc(const std::string& slug) {
-    for (const auto& d : kDocs) if (d.slug == slug) return &d;
+inline const Doc* find_doc(const std::string& slug) {
+    for (const auto& d : docs()) if (d.slug == slug) return &d;
     return nullptr;
 }
 
+// In-memory feedback tallies: slug -> {helpful, not helpful}.
+// (Lives in the server process; the static generator just renders zeros.)
+inline std::map<std::string, std::pair<int,int>>& feedback_store() {
+    static std::map<std::string, std::pair<int,int>> store;
+    return store;
+}
+
 // -----------------------------------------------------------------------------
-// Small text helpers
+// Text helpers (also used by the server to parse requests)
 // -----------------------------------------------------------------------------
 
-static std::string to_lower(std::string s) {
+inline std::string to_lower(std::string s) {
     std::transform(s.begin(), s.end(), s.begin(),
                    [](unsigned char c){ return std::tolower(c); });
     return s;
 }
 
-static std::string html_escape(const std::string& s) {
+inline std::string html_escape(const std::string& s) {
     std::string out;
     out.reserve(s.size());
     for (char c : s) {
@@ -91,7 +87,7 @@ static std::string html_escape(const std::string& s) {
     return out;
 }
 
-static std::string url_decode(const std::string& s) {
+inline std::string url_decode(const std::string& s) {
     std::string out;
     out.reserve(s.size());
     for (size_t i = 0; i < s.size(); ++i) {
@@ -107,7 +103,7 @@ static std::string url_decode(const std::string& s) {
     return out;
 }
 
-static std::map<std::string, std::string> parse_query(const std::string& qs) {
+inline std::map<std::string, std::string> parse_query(const std::string& qs) {
     std::map<std::string, std::string> params;
     std::stringstream ss(qs);
     std::string pair;
@@ -120,10 +116,10 @@ static std::map<std::string, std::string> parse_query(const std::string& qs) {
 }
 
 // -----------------------------------------------------------------------------
-// Rendering — everything below produces HTML via the ZeroJS component API
+// Rendering — all HTML below comes from the component API
 // -----------------------------------------------------------------------------
 
-static std::string code_block(const std::string& lang, const std::string& code) {
+inline std::string code_block(const std::string& lang, const std::string& code) {
     return Card().compact().classes("ew-code-block")
         .add(Row()
             .add(Text(lang).muted().classes("ew-flex-grow"))
@@ -132,8 +128,7 @@ static std::string code_block(const std::string& lang, const std::string& code) 
         .render();
 }
 
-// The body of each doc page.
-static std::string doc_body(const std::string& slug) {
+inline std::string doc_body(const std::string& slug) {
     std::ostringstream o;
 
     if (slug == "intro") {
@@ -141,19 +136,21 @@ static std::string doc_body(const std::string& slug) {
                 .add(Text("ZeroJS is a header-only C++ library for generating elegant, "
                           "responsive websites. You describe the page as a tree of components "
                           "in C++; the library renders clean HTML and CSS. Interactivity comes "
-                          "from HTMX, so you never write JavaScript by hand."))
+                          "from HTMX, which is bundled into every page — so you never write "
+                          "JavaScript by hand and never pull in a dependency."))
                 .render();
         o << Spacer().render();
         o << Text("Why ZeroJS?").h2().render();
         o << List()
                 .item("Header-only — include one file, compile with any C++17 compiler.")
-                .item("No build pipeline, no node_modules, no framework churn.")
+                .item("Zero dependencies — HTMX is inlined, pages work offline.")
                 .item("A chainable, readable component API that mirrors the page.")
                 .item("Server-side rendering of fragments for HTMX, all in C++.")
                 .render();
         o << Box().classes("ew-blockquote")
-                .add(Text("This very site is a single C++ program. The page you are reading "
-                          "was rendered on the server and swapped in by HTMX."))
+                .add(Text("This site is static HTML generated by C++ and served by the "
+                          "little file server in testing/. The sidebar, search and feedback "
+                          "are wired up with HTMX."))
                 .render();
     } else if (slug == "install") {
         o << Text("ZeroJS is header-only. Copy zero_js.hpp and the src/ directory into your "
@@ -162,11 +159,12 @@ static std::string doc_body(const std::string& slug) {
         o << Text("Option 1 — direct include").h3().render();
         o << code_block("cpp", "#include \"zero_js.hpp\"\nusing namespace zero_js;");
         o << Spacer().render();
-        o << Text("Option 2 — compile an example").h3().render();
+        o << Text("Option 2 — generate this site and serve it").h3().render();
         o << code_block("bash",
-                        "g++ -std=c++17 -O2 examples/docs_app/docs_app.cpp \\\n"
-                        "    -o docs_app\n"
-                        "./docs_app 8080");
+                        "g++ -std=c++17 -O2 examples/docs_site/docs_site.cpp -o docs_site\n"
+                        "./docs_site                       # writes examples/docs_site/site/\n"
+                        "g++ -std=c++20 -O2 testing/server.cpp -o testing/server\n"
+                        "./testing/server 8080 examples/docs_site/site");
     } else if (slug == "quickstart") {
         o << Text("A complete program that writes an HTML file:").secondary().render();
         o << Spacer().render();
@@ -241,26 +239,25 @@ static std::string doc_body(const std::string& slug) {
     } else if (slug == "htmx") {
         o << Card().title("This page is the demo").accent()
                 .add(Text("The sidebar links, the search box and the feedback buttons below "
-                          "all talk to this C++ server. Each interaction returns a small HTML "
-                          "fragment that HTMX swaps into the page."))
+                          "all use HTMX. Navigation loads static fragment files; search and "
+                          "feedback are answered by endpoints added to testing/server.cpp."))
                 .render();
         o << Spacer().render();
-        o << Text("Navigation without a page reload").h3().render();
+        o << Text("Navigation loads a static fragment").h3().render();
         o << code_block("cpp",
                         "SidebarItem(\"Installation\")\n"
-                        "    .get(\"/page/install\")        // ask the server\n"
-                        "    .target(\"#doc-content\")      // swap into here\n"
-                        "    .push_url(\"/page/install\");  // update the URL");
+                        "    .get(\"/fragments/install.html\")  // served as a file\n"
+                        "    .target(\"#doc-content\");          // swap into here");
         o << Spacer().render();
-        o << Text("Search as you type").h3().render();
+        o << Text("Search as you type (server endpoint)").h3().render();
         o << code_block("cpp",
                         "Input(\"q\")\n"
-                        "    .get(\"/search\")\n"
+                        "    .get(\"/api/search\")\n"
                         "    .trigger(\"keyup changed delay:300ms\")\n"
                         "    .target(\"#search-results\");");
         o << Spacer().render();
-        o << Text("On the server you read the query and return rendered components — the "
-                  "same API you used to build the page.").secondary().render();
+        o << Text("The server reads the query and returns rendered components — the same "
+                  "API used to build the page.").secondary().render();
     } else { // theming
         o << Text("Pick a theme on the Page object; every component adapts automatically.")
                 .secondary().render();
@@ -284,8 +281,8 @@ static std::string doc_body(const std::string& slug) {
 }
 
 // The 👍 / 👎 widget. Re-rendered after each vote so the counts update in place.
-static std::string feedback_widget(const std::string& slug, bool just_voted) {
-    auto& tally = g_feedback[slug];
+inline std::string feedback_widget(const std::string& slug, bool just_voted) {
+    auto& tally = feedback_store()[slug];
 
     Box box;
     box.id("feedback");
@@ -301,20 +298,20 @@ static std::string feedback_widget(const std::string& slug, bool just_voted) {
     box.add(Text("Was this page helpful?").secondary());
     box.add(Spacer().sm());
     box.add(Row().gap("sm")
-        .add(Button("\xF0\x9F\x91\x8D Helpful (" + std::to_string(tally.first) + ")")
+        .add(Button("\xF0\x9F\x91\x8D Helpful")
                 .secondary()
-                .post("/feedback?vote=up&slug=" + slug)
+                .post("/api/feedback?vote=up&slug=" + slug)
                 .target("#feedback").swap("outerHTML"))
-        .add(Button("\xF0\x9F\x91\x8E Not really (" + std::to_string(tally.second) + ")")
+        .add(Button("\xF0\x9F\x91\x8E Not really")
                 .ghost()
-                .post("/feedback?vote=down&slug=" + slug)
+                .post("/api/feedback?vote=down&slug=" + slug)
                 .target("#feedback").swap("outerHTML")));
     return box.render();
 }
 
-// The inner HTML of #doc-content for a given page. Used both as a full-page
-// child and as the standalone HTMX fragment.
-static std::string content_inner(const std::string& slug) {
+// The inner HTML of #doc-content for a page: used as the initial home content
+// and written out as each /fragments/<slug>.html file.
+inline std::string content_inner(const std::string& slug) {
     const Doc* d = find_doc(slug);
     if (!d) {
         return Text("Page not found").h1().render() +
@@ -331,9 +328,9 @@ static std::string content_inner(const std::string& slug) {
     return o.str();
 }
 
-static std::string search_results(const std::string& query) {
+// Live search results fragment (rendered by the server).
+inline std::string search_results(const std::string& query) {
     std::string q = to_lower(query);
-    // Trim whitespace.
     while (!q.empty() && std::isspace((unsigned char)q.front())) q.erase(q.begin());
     while (!q.empty() && std::isspace((unsigned char)q.back()))  q.pop_back();
 
@@ -342,15 +339,14 @@ static std::string search_results(const std::string& query) {
     Card results;
     results.compact();
     int matches = 0;
-    for (const auto& d : kDocs) {
+    for (const auto& d : docs()) {
         std::string hay = to_lower(d.title + " " + d.summary + " " + d.section);
         if (hay.find(q) == std::string::npos) continue;
         ++matches;
         results.add(Box()
             .add(Link(d.title, "#")
-                    .get("/page/" + d.slug)
-                    .target("#doc-content")
-                    .push_url("/page/" + d.slug))
+                    .get("/fragments/" + d.slug + ".html")
+                    .target("#doc-content"))
             .add(Text(d.summary).muted()));
         results.add(Divider());
     }
@@ -361,176 +357,4 @@ static std::string search_results(const std::string& query) {
     return results.render();
 }
 
-static std::string render_full_page(const std::string& slug) {
-    const Doc* current = find_doc(slug);
-    std::string title = current ? current->title : "Not found";
-
-    Page page("ZeroJS Docs — " + title);
-    page.light_mode();
-
-    App app;
-    app.navbar(
-        Navbar()
-            .brand("ZeroJS Docs")
-            .add(NavItem("Guide").href("/").active())
-            .add(NavItem("GitHub").href("https://github.com"))
-            .addAction(Button("v1.0.0").ghost().classes("ew-button-sm")));
-
-    // Sidebar: grouped, HTMX-driven navigation.
-    Sidebar sidebar;
-    std::string last_section;
-    SidebarSection section;
-    bool have_section = false;
-    auto flush = [&]() { if (have_section) sidebar.add(section); };
-    for (const auto& d : kDocs) {
-        if (d.section != last_section) {
-            flush();
-            section = SidebarSection(d.section);
-            last_section = d.section;
-            have_section = true;
-        }
-        SidebarItem item(d.title);
-        item.get("/page/" + d.slug)
-            .target("#doc-content")
-            .swap("innerHTML")
-            .push_url("/page/" + d.slug);
-        if (d.slug == slug) item.active();
-        section.add(item);
-    }
-    flush();
-    app.sidebar(sidebar);
-
-    // Search box + results area.
-    app.add(Card().compact()
-        .add(Input("q")
-                .placeholder("Search the docs…")
-                .get("/search")
-                .trigger("keyup changed delay:300ms")
-                .target("#search-results"))
-        .add(Box().id("search-results")));
-
-    app.add(Spacer());
-
-    // Main content target.
-    app.add(Box().id("doc-content").add(Raw(content_inner(slug))));
-
-    page.add(app);
-    return page.render();
-}
-
-// -----------------------------------------------------------------------------
-// HTTP layer
-// -----------------------------------------------------------------------------
-
-static void send_response(int fd, const std::string& status,
-                          const std::string& content_type,
-                          const std::string& body) {
-    std::ostringstream res;
-    res << "HTTP/1.1 " << status << "\r\n"
-        << "Content-Type: " << content_type << "\r\n"
-        << "Content-Length: " << body.size() << "\r\n"
-        << "Cache-Control: no-store\r\n"
-        << "Connection: close\r\n\r\n"
-        << body;
-    std::string out = res.str();
-    ssize_t off = 0;
-    while (off < (ssize_t)out.size()) {
-        ssize_t n = write(fd, out.data() + off, out.size() - off);
-        if (n <= 0) break;
-        off += n;
-    }
-}
-
-static void handle(int fd) {
-    char buf[8192];
-    ssize_t n = read(fd, buf, sizeof(buf) - 1);
-    if (n <= 0) { close(fd); return; }
-    buf[n] = '\0';
-    std::string req(buf, n);
-
-    // Request line: METHOD SP TARGET SP HTTP/x.x
-    std::istringstream rs(req);
-    std::string method, target;
-    rs >> method >> target;
-
-    std::string path = target, query;
-    if (auto qpos = target.find('?'); qpos != std::string::npos) {
-        path = target.substr(0, qpos);
-        query = target.substr(qpos + 1);
-    }
-
-    const bool is_htmx = to_lower(req).find("hx-request:") != std::string::npos;
-    std::cout << method << " " << target << (is_htmx ? "  [htmx]" : "") << "\n";
-
-    // ---- Routes ----------------------------------------------------------
-    if (method == "GET" && path == "/") {
-        send_response(fd, "200 OK", "text/html; charset=utf-8", render_full_page("intro"));
-
-    } else if (method == "GET" && path.rfind("/page/", 0) == 0) {
-        std::string slug = path.substr(6);
-        const std::string status = find_doc(slug) ? "200 OK" : "404 Not Found";
-        if (is_htmx) {
-            // Just the fragment that swaps into #doc-content.
-            send_response(fd, status, "text/html; charset=utf-8", content_inner(slug));
-        } else {
-            // Direct visit / refresh: serve the whole page so deep links work.
-            send_response(fd, status, "text/html; charset=utf-8", render_full_page(slug));
-        }
-
-    } else if (method == "GET" && path == "/search") {
-        auto params = parse_query(query);
-        send_response(fd, "200 OK", "text/html; charset=utf-8", search_results(params["q"]));
-
-    } else if (method == "POST" && path == "/feedback") {
-        auto params = parse_query(query);
-        std::string slug = params["slug"];
-        std::string vote = params["vote"];
-        if (find_doc(slug)) {
-            if (vote == "up")   g_feedback[slug].first++;
-            if (vote == "down") g_feedback[slug].second++;
-        }
-        send_response(fd, "200 OK", "text/html; charset=utf-8", feedback_widget(slug, true));
-
-    } else if (method == "GET" && path == "/health") {
-        send_response(fd, "200 OK", "text/plain", "ok");
-
-    } else if (path == "/favicon.ico") {
-        send_response(fd, "204 No Content", "text/plain", "");
-
-    } else {
-        send_response(fd, "404 Not Found", "text/html; charset=utf-8",
-                      Text("404 — Not Found").h1().render());
-    }
-
-    close(fd);
-}
-
-int main(int argc, char* argv[]) {
-    std::signal(SIGPIPE, SIG_IGN);
-    int port = (argc > 1) ? std::atoi(argv[1]) : 8080;
-
-    int server_fd = socket(AF_INET, SOCK_STREAM, 0);
-    if (server_fd < 0) { std::cerr << "socket() failed\n"; return 1; }
-
-    int opt = 1;
-    setsockopt(server_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
-
-    sockaddr_in addr{};
-    addr.sin_family = AF_INET;
-    addr.sin_addr.s_addr = INADDR_ANY;
-    addr.sin_port = htons(port);
-
-    if (bind(server_fd, (sockaddr*)&addr, sizeof(addr)) < 0) {
-        std::cerr << "Failed to bind to port " << port << "\n";
-        return 1;
-    }
-    if (listen(server_fd, 16) < 0) { std::cerr << "listen() failed\n"; return 1; }
-
-    std::cout << "ZeroJS docs running at http://localhost:" << port << "\n";
-    std::cout << "Press Ctrl+C to stop.\n\n";
-
-    while (true) {
-        int client = accept(server_fd, nullptr, nullptr);
-        if (client >= 0) handle(client);
-    }
-}
+} // namespace docs

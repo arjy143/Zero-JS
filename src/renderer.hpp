@@ -31,13 +31,16 @@ namespace zero_js
     html << "    </style>\n";
 
     if (include_htmx) {
-        // Load the full HTMX runtime from the CDN. (The bundled get_htmx_script()
-        // string is an incomplete copy without the DOM-ready bootstrap, so it
-        // cannot drive hx-* attributes on its own.)
-        html << "    <script src=\"https://unpkg.com/htmx.org@1.9.10\"></script>\n";
+        // Inline the full HTMX runtime so generated pages have zero runtime
+        // dependencies (no CDN, works offline).
+        html << "    <script>\n";
+        html << get_htmx_script();
+        html << "\n    </script>\n";
 
         if (include_sse) {
-            html << "    <script src=\"https://unpkg.com/htmx.org@1.9.10/dist/ext/sse.js\"></script>\n";
+            html << "    <script>\n";
+            html << get_htmx_sse_extension();
+            html << "\n    </script>\n";
         }
     }
 

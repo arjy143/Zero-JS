@@ -12,6 +12,10 @@
 #include <netinet/in.h>
 #include <arpa/inet.h>
 
+// Documentation content + dynamic fragment rendering, built with the ZeroJS
+// library. Provides docs::search_results(), docs::feedback_widget(), etc.
+#include "../examples/docs_site/content.hpp"
+
 std::string get_content_type(const std::string& path) {
     if (path.ends_with(".html")) return "text/html";
     if (path.ends_with(".css")) return "text/css";
@@ -36,46 +40,73 @@ void handle_request(int client_fd, const std::string& base_dir) {
     read(client_fd, buffer, sizeof(buffer) - 1);
 
     std::string request(buffer);
-    std::cout << "Request:\n" << request << "\n";
 
-    // Parse GET request
-    if (request.substr(0, 3) != "GET") {
-        std::cout << "get request\n";
+    // Request line: METHOD SP TARGET SP HTTP/x.x
+    std::istringstream rs(request);
+    std::string method, target;
+    rs >> method >> target;
+
+    if (method != "GET" && method != "POST") {
         std::string response = "HTTP/1.1 405 Method Not Allowed\r\n\r\n";
         write(client_fd, response.c_str(), response.size());
         close(client_fd);
         return;
     }
 
-    // Extract path
-    size_t path_start = request.find(' ') + 1;
-    size_t path_end = request.find(' ', path_start);
-    std::string url_path = request.substr(path_start, path_end - path_start);
-    std::cout << "log: url_path: " << url_path << "\n";
+    // Split the target into path and query string.
+    std::string path = target, query;
+    if (size_t q = target.find('?'); q != std::string::npos) {
+        path = target.substr(0, q);
+        query = target.substr(q + 1);
+    }
+    std::cout << method << " " << target << std::endl;
 
-    // Default to index.html
+    // ---- Dynamic endpoints, rendered with the ZeroJS library ----
+    if (method == "GET" && path == "/api/search") {
+        auto params = docs::parse_query(query);
+        std::string body = docs::search_results(params["q"]);
+        std::string response =
+            "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n"
+            "Content-Length: " + std::to_string(body.size()) + "\r\n\r\n" + body;
+        write(client_fd, response.c_str(), response.size());
+        close(client_fd);
+        return;
+    }
+    if (method == "POST" && path == "/api/feedback") {
+        auto params = docs::parse_query(query);
+        const std::string slug = params["slug"];
+        const std::string vote = params["vote"];
+        if (docs::find_doc(slug)) {
+            if (vote == "up")   docs::feedback_store()[slug].first++;
+            if (vote == "down") docs::feedback_store()[slug].second++;
+        }
+        std::string body = docs::feedback_widget(slug, true);
+        std::string response =
+            "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n"
+            "Content-Length: " + std::to_string(body.size()) + "\r\n\r\n" + body;
+        write(client_fd, response.c_str(), response.size());
+        close(client_fd);
+        return;
+    }
+    if (path == "/api/click") {
+        static int counter = 0;
+        counter++;
+        std::string body = "Clicks: " + std::to_string(counter);
+        std::string response =
+            "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n"
+            "Content-Length: " + std::to_string(body.size()) + "\r\n\r\n" + body;
+        write(client_fd, response.c_str(), response.size());
+        close(client_fd);
+        return;
+    }
+
+    // ---- Static files ----
+    std::string url_path = path;
     if (url_path == "/") url_path = "/index.html";
 
     // Security: prevent directory traversal
     if (url_path.find("..") != std::string::npos) {
         std::string response = "HTTP/1.1 403 Forbidden\r\n\r\n";
-        write(client_fd, response.c_str(), response.size());
-        close(client_fd);
-        return;
-    }
-    if (url_path == "/api/click") 
-    {
-        static int counter = 0;
-        counter++;
-        std::cout << "Button was clicked! counter = " << counter << std::endl;
-        
-        std::string body = "Clicks: " + std::to_string(counter);
-        std::string response =
-            "HTTP/1.1 200 OK\r\n"
-            "Content-Type: text/plain\r\n"
-            "Content-Length: " + std::to_string(body.size()) + "\r\n"
-            "\r\n" + body;
-
         write(client_fd, response.c_str(), response.size());
         close(client_fd);
         return;

@@ -1,0 +1,15 @@
+<h1 class="ew-heading-1">Quick Start</h1><p class="ew-text ew-text-secondary">Render your first page in a few lines.</p><div class="ew-spacer"></div><p class="ew-text ew-text-secondary">A complete program that writes an HTML file:</p><div class="ew-spacer"></div><div class="ew-card ew-card-compact ew-code-block"><div class="ew-row"><p class="ew-text ew-text-muted ew-flex-grow">cpp</p><button class="ew-button ew-button-ghost ew-button-xs">Copy</button></div><p class="ew-text ew-code">#include "zero_js.hpp"
+using namespace zero_js;
+
+int main() {
+    Page page("My Website");
+    page.light_mode();
+
+    page.add(
+        Card().title("Hello World")
+            .add(Text("Welcome to ZeroJS!"))
+            .add(Button("Get Started"))
+    );
+
+    page.render_to_file("index.html");
+}</p></div><div class="ew-spacer"></div><p class="ew-text ew-text-muted">Open index.html in any browser — no server required for a static page.</p><div class="ew-spacer"></div><hr class="ew-divider"><div class="ew-box" id="feedback"><p class="ew-text ew-text-secondary">Was this page helpful?</p><div class="ew-spacer-sm"></div><div class="ew-row ew-gap-sm"><button class="ew-button ew-button-secondary" hx-post="/api/feedback?vote=up&slug=quickstart" hx-target="#feedback" hx-swap="outerHTML">👍 Helpful</button><button class="ew-button ew-button-ghost" hx-post="/api/feedback?vote=down&slug=quickstart" hx-target="#feedback" hx-swap="outerHTML">👎 Not really</button></div></div>

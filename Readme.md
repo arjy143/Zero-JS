@@ -74,6 +74,29 @@ See the `examples/` directory for complete static websites:
 | `blog/` | Blog index + long-form article (prose typography) |
 | `todo_list/` | Interactive to-do list (checkboxes, HTMX) |
 | `finance_tracker/` | Personal finance overview (tables, budgets, charts) |
+| `docs_site/` | **Full working website** with a C++ backend (live search + feedback), served by `testing/server.cpp` |
+
+## Live demo: a documentation site with a backend
+
+Most examples emit static HTML. `docs_site/` goes further: it generates a static
+site **and** is served by the small file server in `testing/`, which is extended
+with two endpoints so the page has real backend behaviour — all rendered in C++,
+no hand-written JavaScript, and HTMX is bundled so there are **no runtime
+dependencies**.
+
+```bash
+# 1. Generate the static site (index.html + page fragments)
+g++ -std=c++17 -O2 examples/docs_site/docs_site.cpp -o examples/docs_site/docs_site
+./examples/docs_site/docs_site
+
+# 2. Build and run the file server (needs C++20 for std::string::ends_with)
+g++ -std=c++20 -O2 testing/server.cpp -o testing/server
+./testing/server 8080 examples/docs_site/site
+```
+
+Open <http://localhost:8080>. Sidebar links load page fragments, the search box
+filters as you type (`GET /api/search`), and the feedback buttons record votes
+(`POST /api/feedback`). See `examples/docs_site/` for details.
 
 ## Installation
 

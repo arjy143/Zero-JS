@@ -36,6 +36,10 @@ target_link_libraries(todo_list PRIVATE ZeroJS::ZeroJS)
 add_executable(finance_tracker finance_tracker/finance_tracker.cpp)
 target_link_libraries(finance_tracker PRIVATE ZeroJS::ZeroJS)
 
+# Documentation site generator (static site served by testing/server.cpp)
+add_executable(docs_site docs_site/docs_site.cpp)
+target_link_libraries(docs_site PRIVATE ZeroJS::ZeroJS)
+
 # Set output directories to match the source structure
 set_target_properties(dashboard PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/dashboard
@@ -63,4 +67,7 @@ set_target_properties(todo_list PROPERTIES
 )
 set_target_properties(finance_tracker PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/finance_tracker
+)
+set_target_properties(docs_site PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/docs_site
 )

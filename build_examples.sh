@@ -15,6 +15,7 @@ FILES=(
   "examples/blog/blog.cpp"
   "examples/todo_list/todo_list.cpp"
   "examples/finance_tracker/finance_tracker.cpp"
+  "examples/docs_site/docs_site.cpp"
 )
 
 for file in "${FILES[@]}"; do
